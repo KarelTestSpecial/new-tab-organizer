@@ -2,7 +2,7 @@
 //
 // Three things must hold at once:
 //   - panels can be alphabetical while their stored (manual) order survives
-//   - modal lists are alphabetical even when panels are manual
+//   - modal lists mirror Chrome's own folder order
 //   - a 'manual' folder policy never writes to Chrome
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -302,14 +302,33 @@ try {
         document.getElementById('panel-folder-select').__folderPicker.open();
         await new Promise((r) => setTimeout(r, 120));
         const pop = [...document.querySelectorAll('.folder-picker-popover')].find((p) => !p.classList.contains('hidden'));
-        const titles = [...pop.querySelectorAll('.folder-picker-row-title')].map((el) => el.textContent);
-        return { count: titles.length, titles, picker: Boolean(document.getElementById('panel-folder-select').__folderPicker) };
+        const rows = [...pop.querySelectorAll('.folder-picker-row')].map((row) => ({
+            title: row.querySelector('.folder-picker-row-title').textContent,
+            depth: parseInt(row.style.paddingLeft, 10) || 0
+        }));
+        return { rows, picker: Boolean(document.getElementById('panel-folder-select').__folderPicker) };
     `);
-    check('the add-bookmark modal uses the searchable picker', modal.picker === true, modal);
-    const sorted = modal.titles.every((title, i) => i === 0
-        || modal.titles[i - 1].localeCompare(title, undefined, { numeric: true, sensitivity: 'base' }) <= 0);
-    check('modal folder lists are alphabetical', sorted === true, modal.titles);
-    check('the modal shows nested folders too', modal.count >= 6, modal.count);
+    check('the add-bookmark modal uses the searchable picker', modal.picker === true, modal.picker);
+    // The sidebar folder is skipped; root = '1' (Bookmark bar). The picker must
+    // rebuild the real parent/child tree, not flatten it into A-Z.
+    const rows = modal.rows;
+    const byTitle = (title) => rows.find((row) => row.title === title);
+    const idx = (title) => rows.findIndex((row) => row.title === title);
+    check('the modal shows nested folders too', rows.length >= 8, rows.length);
+    // The chosen root itself is not a choice, so its direct children sit at
+    // depth 0 (10px) and grandchildren at depth 1 (25px).
+    check('direct children of the chosen root are top-level',
+        ['alpha', 'Middle', 'Organizer A', 'Zebra'].every((t) => byTitle(t) && byTitle(t).depth === 10), rows);
+    check('grandchildren are indented one level deeper',
+        byTitle('Bravo') && byTitle('Bravo').depth === 25
+        && byTitle('Alpha panel') && byTitle('Alpha panel').depth === 25, rows);
+    check('each parent appears before its own children',
+        idx('Zebra') < idx('Alpha') && idx('Zebra') < idx('Bravo')
+        && idx('Organizer A') < idx('Alpha panel') && idx('Organizer A') < idx('Zeta panel'), rows);
+    check('top-level folders keep Chrome\'s order (not A-Z)',
+        idx('Zebra') < idx('alpha') && idx('alpha') < idx('Middle')
+        && idx('Middle') < idx('Organizer A'), rows);
+    check('the sidebar folder is not offered as a choice', byTitle('Sidebar') === undefined, rows);
 
     // --- 5. Multi-select ---
     const multi = await evaluate(send, `
@@ -420,6 +439,8 @@ try {
         window.addEventListener('error', (e) => window.__errs.push(e.error ? String(e.error.stack) : String(e.message)));
         document.getElementById('add-bookmarks-panel-btn').click();
         await new Promise((r) => setTimeout(r, 220));
+        document.getElementById('add-tab-new-btn').click();
+        await new Promise((r) => setTimeout(r, 60));
         document.getElementById('new-bookmark-folder-name').value = 'Nieuwe map';
         document.getElementById('create-new-bookmark-folder-btn').click();
         await new Promise((r) => setTimeout(r, 450));

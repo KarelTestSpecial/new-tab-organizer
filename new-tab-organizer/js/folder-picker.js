@@ -62,12 +62,10 @@
             else roots.push(node);
         });
 
-        const sortRec = (list) => {
-            list.sort(compareTitles);
-            list.forEach((node) => sortRec(node.children));
-        };
-        sortRec(roots);
-
+        // Keep the order Chrome handed us. js/ordering.js defines two policies:
+        // 'manual' is the user's own order and 'alphabetical' is written back to
+        // Chrome by applyChromeOrder(). In both cases Chrome is the source of
+        // truth, so sorting here would only hide a manual order from the user.
         return roots;
     }
 
@@ -188,6 +186,9 @@
         let rows = [];
         let activeIndex = -1;
         let values = multi ? [] : (select.value ? [String(select.value)] : []);
+        // In multi mode the list normally stays open. The modal's "Close after
+        // pick" toggle flips this for the one-folder-at-a-time workflow.
+        let closeOnSelect = opts.closeOnSelect === true;
 
         // The native select is the value holder the rest of the settings code
         // reads, but a <select> only accepts values that exist as <option>s. The
@@ -380,14 +381,17 @@
             const next = String(value);
 
             // In multi mode the popover stays open: picking several folders in a
-            // row is the whole point of the modal.
+            // row is the whole point of the modal. The toggle opts into closing
+            // after an added folder; unselecting never closes it.
             if (multi) {
                 const index = values.indexOf(next);
-                if (index > -1) values.splice(index, 1);
-                else values.push(next);
+                const added = index === -1;
+                if (added) values.push(next);
+                else values.splice(index, 1);
                 syncNativeOptions();
                 renderTrigger();
                 render();
+                if (closeOnSelect && added) close();
                 select.dispatchEvent(new Event('change', { bubbles: true }));
                 return;
             }
@@ -542,6 +546,7 @@
             setValue,
             getValues,
             getTitle,
+            setCloseOnSelect(value) { closeOnSelect = value === true; },
             refresh: render,
             open,
             close

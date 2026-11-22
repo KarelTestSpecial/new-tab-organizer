@@ -1,4 +1,4 @@
-# New Tab Organizer (v6.1)
+# New Tab Organizer (v6.3)
 
 A powerful, highly customizable, and aesthetically premium startpage to replace your browser's default new tab page. Organize your digital life with a dynamic system of interactive panels for notes, bookmarks, and more, all within a beautiful glassmorphic multi-view layout.
 

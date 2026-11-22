@@ -14,6 +14,7 @@ const SUITES = [
     'test-link-lists.mjs',
     'test-folder-picker.mjs',
     'test-ordering.mjs',
+    'test-maintenance-sort.mjs',
     'test-leaks.mjs',
     'test-ui.mjs',
     'test-upgrade.mjs',
@@ -24,7 +25,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 
 // Each suite keeps its own Chrome profile under the OS temp dir. Start from a
 // clean slate so a crashed run cannot leak state into the next one.
-['orgs', 'shim', 'folders', 'ordering', 'leaks', 'ui', 'upgrade', 'realdrag'].forEach((name) => {
+['orgs', 'shim', 'folders', 'ordering', 'maint', 'leaks', 'ui', 'upgrade', 'realdrag'].forEach((name) => {
     rmSync(join(tmpdir(), `nto-profile-${name}`), { recursive: true, force: true });
 });
 

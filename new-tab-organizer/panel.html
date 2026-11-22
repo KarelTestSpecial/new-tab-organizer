@@ -54,88 +54,23 @@
             <div class="settings-scroll">
             <!-- Card: Backup (top, most used) -->
             <div class="settings-card">
-                <div class="settings-card-header" style="display: flex; align-items: center; gap: 6px;">
+                <div class="settings-card-header settings-backup-header">
                     <span>💾 Backup & Restore</span>
                     <span class="info-icon" data-tooltip="Save which panels and bookmark folders are shown in this view, and their exact positions. This is a layout backup, not a backup of the bookmarks themselves.">ⓘ</span>
-                </div>
-                <div class="settings-backup-row">
-                    <button type="button" id="export-data-btn" class="settings-btn-item">Export Data</button>
-                    <button type="button" id="import-data-btn" class="settings-btn-item">Import Data</button>
+                    <span class="settings-backup-actions">
+                        <button type="button" id="export-data-btn" class="settings-btn-item">Export Data</button>
+                        <button type="button" id="import-data-btn" class="settings-btn-item">Import Data</button>
+                    </span>
                 </div>
                 <input type="file" id="import-file-input" class="hidden" accept=".json">
-            </div>
-
-            <!-- Card: Display -->
-            <div class="settings-card">
-                <div class="settings-card-header">🖥️ Display</div>
-                <div class="settings-toggles-row">
-                    <button type="button" id="clock-toggle-btn" class="settings-toggle-btn">Clock</button>
-                    <button type="button" id="date-toggle-btn" class="settings-toggle-btn">Date</button>
-                    <button type="button" id="day-toggle-btn" class="settings-toggle-btn">Day</button>
-                    <button type="button" id="year-toggle-btn" class="settings-toggle-btn">Year</button>
-                    <button type="button" id="battery-toggle-btn" class="settings-toggle-btn">Battery</button>
-                    <div class="settings-toggle-divider"></div>
-                    <button type="button" id="theme-toggle-btn" class="settings-toggle-btn theme-btn-special">Light</button>
-                </div>
-            </div>
-
-            <!-- Section: Colors & Fonts -->
-            <div class="settings-card">
-                <div class="settings-card-header">🎨 Colors & Fonts</div>
-                <div class="settings-slider-row">
-                    <div class="settings-slider-group">
-                        <label for="date-font-size-slider">📏 Date size</label>
-                        <div class="settings-slider-control">
-                            <input type="range" id="date-font-size-slider" min="8" max="18" step="1">
-                            <span id="date-font-size-value">11px</span>
-                        </div>
-                    </div>
-                    <div class="settings-slider-group">
-                        <label for="header-font-size-slider">📏 Titles</label>
-                        <div class="settings-slider-control">
-                            <input type="range" id="header-font-size-slider" min="12" max="24" step="1">
-                            <span id="header-font-size-value">15px</span>
-                        </div>
-                    </div>
-                    <div class="settings-slider-group">
-                        <label for="bookmark-font-size-slider">📏 Text</label>
-                        <div class="settings-slider-control">
-                            <input type="range" id="bookmark-font-size-slider" min="10" max="20" step="1">
-                            <span id="bookmark-font-size-value">12px</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="settings-color-row">
-                    <label class="settings-color-label" title="Background">
-                        <span>Background</span>
-                        <input type="color" id="bg-color-picker">
-                    </label>
-                    <label class="settings-color-label" title="Text">
-                        <span>Text</span>
-                        <input type="color" id="text-color-picker">
-                    </label>
-                    <label class="settings-color-label" title="Buttons">
-                        <span>Buttons</span>
-                        <input type="color" id="btn-color-picker">
-                    </label>
-                    <label class="settings-color-label" title="Borders">
-                        <span>Borders</span>
-                        <input type="color" id="border-color-picker">
-                    </label>
-                    <label class="settings-color-label" title="Inputs">
-                        <span>Inputs</span>
-                        <input type="color" id="input-bg-color-picker">
-                    </label>
-                </div>
             </div>
 
             <!-- Section: Layouts & Startup -->
             <div class="settings-card">
                 <div class="settings-card-header">🧩 Layout & Startup</div>
                 <div class="settings-startup-row">
-                    <span class="settings-label">Organizers:</span>
+                    <label class="settings-label" for="organizer-count-select">How many organizers to show</label>
                     <select id="organizer-count-select" class="settings-select"></select>
-                    <span class="settings-hint" style="margin: 0;">How many organizers to show</span>
                 </div>
                 <div class="settings-startup-row">
                     <span class="settings-label">On startup:</span>
@@ -199,6 +134,70 @@
                     <button type="button" id="swap-organizers-btn" class="settings-btn-item">Swap</button>
                 </div>
                 <p class="settings-hint">Move panels with the ⋮ button in the panel header, or by right-clicking it.</p>
+            </div>
+
+            <!-- Display and Colors & Fonts are cosmetic: last, just above the
+                 footer, so the functional cards stay at the top. -->
+            <div class="settings-card">
+                <div class="settings-card-header">🖥️ Display</div>
+                <div class="settings-toggles-row">
+                    <button type="button" id="clock-toggle-btn" class="settings-toggle-btn">Clock</button>
+                    <button type="button" id="date-toggle-btn" class="settings-toggle-btn">Date</button>
+                    <button type="button" id="day-toggle-btn" class="settings-toggle-btn">Day</button>
+                    <button type="button" id="year-toggle-btn" class="settings-toggle-btn">Year</button>
+                    <button type="button" id="battery-toggle-btn" class="settings-toggle-btn">Battery</button>
+                    <div class="settings-toggle-divider"></div>
+                    <button type="button" id="theme-toggle-btn" class="settings-toggle-btn theme-btn-special">Light</button>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-header">🎨 Colors & Fonts</div>
+                <div class="settings-slider-row">
+                    <div class="settings-slider-group">
+                        <label for="date-font-size-slider">📏 Date size</label>
+                        <div class="settings-slider-control">
+                            <input type="range" id="date-font-size-slider" min="8" max="18" step="1">
+                            <span id="date-font-size-value">11px</span>
+                        </div>
+                    </div>
+                    <div class="settings-slider-group">
+                        <label for="header-font-size-slider">📏 Titles</label>
+                        <div class="settings-slider-control">
+                            <input type="range" id="header-font-size-slider" min="12" max="24" step="1">
+                            <span id="header-font-size-value">15px</span>
+                        </div>
+                    </div>
+                    <div class="settings-slider-group">
+                        <label for="bookmark-font-size-slider">📏 Text</label>
+                        <div class="settings-slider-control">
+                            <input type="range" id="bookmark-font-size-slider" min="10" max="20" step="1">
+                            <span id="bookmark-font-size-value">12px</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-color-row">
+                    <label class="settings-color-label" title="Background">
+                        <span>Background</span>
+                        <input type="color" id="bg-color-picker">
+                    </label>
+                    <label class="settings-color-label" title="Text">
+                        <span>Text</span>
+                        <input type="color" id="text-color-picker">
+                    </label>
+                    <label class="settings-color-label" title="Buttons">
+                        <span>Buttons</span>
+                        <input type="color" id="btn-color-picker">
+                    </label>
+                    <label class="settings-color-label" title="Borders">
+                        <span>Borders</span>
+                        <input type="color" id="border-color-picker">
+                    </label>
+                    <label class="settings-color-label" title="Inputs">
+                        <span>Inputs</span>
+                        <input type="color" id="input-bg-color-picker">
+                    </label>
+                </div>
             </div>
 
             <div class="settings-footer">
@@ -270,32 +269,70 @@
                 <h2 class="modal-title">Add New Bookmark Panel</h2>
 
                 <form id="add-bookmarks-panel-form">
-                    <!-- Create a new folder. Inside the form, so Enter works. -->
-                    <div class="form-group">
-                        <label for="new-bookmark-folder-name">Create a new folder</label>
-                        <div class="modal-inline-row">
-                            <input type="text" id="new-bookmark-folder-name" placeholder="New folder name" autocomplete="off">
-                            <button type="button" id="create-new-bookmark-folder-btn" class="settings-btn-item">Create</button>
+                    <!-- Two intents, one modal: pick existing folders or create a new one. -->
+                    <div class="modal-tabs" role="tablist" aria-label="Bookmark source">
+                        <button type="button" class="modal-tab active" id="add-tab-existing-btn"
+                                data-tab="existing" role="tab" aria-selected="true"
+                                aria-controls="add-tab-existing">Pick existing folders</button>
+                        <button type="button" class="modal-tab" id="add-tab-new-btn"
+                                data-tab="new" role="tab" aria-selected="false"
+                                aria-controls="add-tab-new">Create new folder</button>
+                    </div>
+
+                    <!-- The panes are hidden, never removed: the picker keeps its
+                         selection and its native value holder across tab switches. -->
+                    <section id="add-tab-existing" class="modal-tab-view" data-view="existing"
+                             role="tabpanel" aria-labelledby="add-tab-existing-btn">
+                        <!-- Existing folders: searchable tree with checkboxes. -->
+                        <div class="form-group">
+                            <div class="picker-label-row">
+                                <label>Pick existing folders</label>
+                                <label class="modal-checkbox picker-close-toggle"
+                                       title="Close the list as soon as you pick a folder">
+                                    <input type="checkbox" id="close-after-pick-checkbox">
+                                    <span>Close after pick</span>
+                                </label>
+                            </div>
+                            <select id="panel-folder-select" multiple></select>
                         </div>
-                    </div>
 
-                    <!-- Existing folders: searchable tree with checkboxes. -->
-                    <div class="form-group">
-                        <label>Pick existing folders</label>
-                        <select id="panel-folder-select" multiple></select>
-                    </div>
+                        <!-- Import Options Row -->
+                        <div class="form-group modal-import-options">
+                            <label class="modal-checkbox">
+                                <input type="checkbox" id="import-subfolders-checkbox"> <span>Import subfolders as individual panels</span>
+                            </label>
+                            <label id="recursive-import-label" class="modal-checkbox hidden">
+                                <input type="checkbox" id="import-recursive-checkbox"> <span>Recursive</span>
+                            </label>
+                        </div>
 
-                    <!-- Import Options Row -->
-                    <div class="form-group modal-import-options">
-                        <label class="modal-checkbox">
-                            <input type="checkbox" id="import-subfolders-checkbox"> <span>Import subfolders as individual panels</span>
-                        </label>
-                        <label id="recursive-import-label" class="modal-checkbox hidden">
-                            <input type="checkbox" id="import-recursive-checkbox"> <span>Recursive</span>
-                        </label>
-                    </div>
+                        <!-- Maintenance belongs with the picker: it sorts the
+                             folders selected above. No section title on purpose. -->
+                        <div class="modal-sort-controls">
+                            <div class="modal-sort-row">
+                                <button type="button" id="sort-bookmarks-popup-btn" class="settings-btn-item">Sort Root Folder</button>
+                                <label class="modal-checkbox">
+                                    <input type="checkbox" id="sort-recursive-popup-checkbox"> <span>Recursive</span>
+                                </label>
+                                <label class="modal-checkbox" title="Sort bookmarks too, not only folders">
+                                    <input type="checkbox" id="sort-bookmarks-popup-checkbox"> <span>Sort bookmarks too</span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
 
-                    <!-- Footer: Position and Actions -->
+                    <section id="add-tab-new" class="modal-tab-view hidden" data-view="new"
+                             role="tabpanel" aria-labelledby="add-tab-new-btn">
+                        <div class="form-group">
+                            <label for="new-bookmark-folder-name">Create a new folder</label>
+                            <div class="modal-inline-row">
+                                <input type="text" id="new-bookmark-folder-name" placeholder="New folder name" autocomplete="off">
+                                <button type="button" id="create-new-bookmark-folder-btn" class="settings-btn-item">Create</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Shared footer: Position and Actions -->
                     <div class="form-actions modal-footer-row">
                         <div class="modal-footer-group">
                             <span class="modal-position-label">Position</span>
@@ -305,7 +342,7 @@
                             </div>
                         </div>
                         <div class="modal-footer-actions">
-                            <button type="submit" class="settings-btn-item modal-btn-primary">Add</button>
+                            <button type="submit" id="add-bookmarks-submit" class="settings-btn-item modal-btn-primary">Add</button>
                             <button type="button" class="settings-btn-item cancel-btn modal-btn">Cancel</button>
                         </div>
                     </div>
@@ -320,23 +357,6 @@
                             <span>Organizer folders + Sidebar in Chrome Bookmarks</span>
                         </label>
                         <span class="settings-hint">(same setting as in Settings)</span>
-                    </div>
-                </details>
-
-                <!-- Maintenance, not part of adding a panel. Collapsed on purpose. -->
-                <details class="modal-advanced">
-                    <summary>Sort bookmarks (maintenance)</summary>
-                    <div class="modal-advanced-body">
-                        <p class="settings-hint" style="margin-top: 0;">
-                            This rewrites the real order in Chrome Bookmarks. It cannot be undone.
-                        </p>
-                        <button type="button" id="sort-bookmarks-popup-btn" class="settings-btn-item">Sort folders</button>
-                        <label class="modal-checkbox">
-                            <input type="checkbox" id="sort-recursive-popup-checkbox"> <span>Recursive</span>
-                        </label>
-                        <label class="modal-checkbox">
-                            <input type="checkbox" id="sort-bookmarks-popup-checkbox"> <span>Sort bookmarks too (not only folders)</span>
-                        </label>
                     </div>
                 </details>
             </div>

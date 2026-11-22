@@ -665,6 +665,13 @@ body {
     font-size: 0.85rem;
 }
 
+/* Label on the left, the select stretches to the row's right margin. */
+#settings-panel #organizer-count-select.settings-select {
+    width: auto;
+    min-width: 64px;
+    flex: 1 1 64px;
+}
+
 /* Folders row */
 .settings-folders-row {
     display: flex;
@@ -947,6 +954,60 @@ body {
     padding-top: 10px;
 }
 
+/* Tabs in the Add New Bookmark Panel modal. Same visual language as the
+   link-list modal, but scoped so the two tab sets cannot interfere. */
+.modal-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-color);
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity 0.15s, border-color 0.15s;
+}
+
+.modal-tab:hover { opacity: 0.85; }
+.modal-tab.active { opacity: 1; border-bottom-color: var(--primary-color); }
+
+.modal-sort-controls {
+    margin-top: 14px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 10px;
+}
+
+.modal-sort-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.modal-sort-row .modal-checkbox,
+.modal-sort-row button { white-space: nowrap; }
+
+/* "Close after pick" sits on the picker's label line, not below it. */
+.picker-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.picker-label-row > label { margin-bottom: 0; }
+
+.picker-close-toggle {
+    font-size: 0.75rem !important;
+    font-weight: 400 !important;
+    white-space: nowrap;
+    opacity: 0.85;
+}
+
 /* --- Ordering settings --- */
 .settings-ordering-row {
     display: flex;
@@ -1056,10 +1117,23 @@ body.panels-alphabetical .drag-handle {
     flex-shrink: 0;
 }
 
-/* Backup row */
-.settings-backup-row {
+/* Backup: title, info icon and actions share one line. */
+.settings-backup-header {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+.settings-backup-header .info-icon {
+    margin-left: 0;
+    font-size: 0.8rem;
+}
+
+.settings-backup-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
 }
 
 /* Hint text */
@@ -1182,18 +1256,6 @@ body.panels-alphabetical .drag-handle {
     padding-left: 20px;
 }
 
-/* Modal Overlay (Background blur) */
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(5px);
-    z-index: 999;
-}
-
 /* Base Modal Styling (Shared with Settings Panel) */
 .modal, #settings-panel {
     position: fixed;
@@ -1203,13 +1265,22 @@ body.panels-alphabetical .drag-handle {
     width: 500px;
     max-width: 95%;
     background-color: var(--panel-bg);
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
     border-radius: 12px;
     padding: 24px;
     z-index: 1000;
     box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     backdrop-filter: blur(10px);
     color: var(--text-color);
+}
+
+/* An open modal is a decision point: dim everything behind it so it cannot be
+   mistaken for part of the organizer. The old .modal-overlay rule was never
+   present in the markup, so there used to be no backdrop at all. A large
+   spread shadow gives every .modal a backdrop without extra DOM or JS. */
+.modal {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45), 0 18px 48px rgba(0, 0, 0, 0.35);
 }
 
 .modal h2, #settings-panel h2 {

@@ -183,6 +183,156 @@ try {
     check('the hidden select never receives focus', focusState.focused.indexOf('folder-picker-native') === -1, focusState);
     check('no aria-hidden warning is logged', ariaWarnings.length === 0, ariaWarnings);
 
+    // --- 3c. Add-bookmark modal tabs ---
+    const tabs = await evaluate(send, `
+        document.getElementById('add-bookmarks-panel-btn').click();
+        await new Promise((r) => setTimeout(r, 260));
+        const modal = document.getElementById('add-bookmarks-panel-modal');
+        const state = () => ({
+            active: [...modal.querySelectorAll('.modal-tab.active')].map((t) => t.dataset.tab),
+            panes: [...modal.querySelectorAll('.modal-tab-view:not(.hidden)')].map((p) => p.dataset.view),
+            addVisible: !document.getElementById('add-bookmarks-submit').classList.contains('hidden'),
+            sortInPicker: document.getElementById('sort-bookmarks-popup-btn').closest('[data-view="existing"]') !== null,
+            createInNew: document.getElementById('create-new-bookmark-folder-btn').closest('[data-view="new"]') !== null,
+            pickerAlive: Boolean(document.getElementById('panel-folder-select').__folderPicker),
+            chromeSetting: Boolean(document.getElementById('modal-use-organizer-folders-toggle'))
+        });
+        const initial = state();
+        document.getElementById('add-tab-new-btn').click();
+        await new Promise((r) => setTimeout(r, 60));
+        const second = state();
+        document.getElementById('add-tab-existing-btn').click();
+        await new Promise((r) => setTimeout(r, 60));
+        const back = state();
+        document.querySelector('#add-bookmarks-panel-modal .cancel-btn').click();
+        return { initial, second, back };
+    `);
+    check('the picker tab is first and active by default',
+        JSON.stringify(tabs.initial.active) === '["existing"]'
+        && JSON.stringify(tabs.initial.panes) === '["existing"]', tabs.initial);
+    check('the sort controls live inside the picker tab', tabs.initial.sortInPicker === true, tabs.initial);
+    check('the create-folder field lives in the second tab', tabs.initial.createInNew === true, tabs.initial);
+    check('Add gives way to Create on the second tab',
+        tabs.initial.addVisible === true && tabs.second.addVisible === false
+        && JSON.stringify(tabs.second.active) === '["new"]', tabs);
+    check('switching back restores the picker without rebuilding it',
+        JSON.stringify(tabs.back.active) === '["existing"]' && tabs.back.pickerAlive === true, tabs.back);
+    check('the Chrome-folders setting stays available below the tabs',
+        tabs.initial.chromeSetting === true && tabs.back.chromeSetting === true, tabs);
+
+    // --- 3d. An open modal must separate itself from the organizer ---
+    const prominence = await evaluate(send, `
+        document.getElementById('add-bookmarks-panel-btn').click();
+        await new Promise((r) => setTimeout(r, 150));
+        const style = getComputedStyle(document.getElementById('add-bookmarks-panel-modal'));
+        const result = { border: style.borderTopWidth, shadow: style.boxShadow };
+        document.querySelector('#add-bookmarks-panel-modal .cancel-btn').click();
+        return result;
+    `);
+    check('the modal has a thicker border', parseFloat(prominence.border) >= 2, prominence.border);
+    check('the modal dims the organizer behind it',
+        /9999px/.test(prominence.shadow), prominence.shadow);
+
+    // --- 3e. Close-after-pick toggle + one-line sort controls ---
+    const pickerFlow = await evaluate(send, `
+        document.getElementById('add-bookmarks-panel-btn').click();
+        await new Promise((r) => setTimeout(r, 260));
+        const modal = document.getElementById('add-bookmarks-panel-modal');
+        const toggle = document.getElementById('close-after-pick-checkbox');
+        const picker = document.getElementById('panel-folder-select').__folderPicker;
+        const trigger = modal.querySelector('.folder-picker-trigger');
+        const isOpen = () => Boolean(document.querySelector('.folder-picker-popover:not(.hidden)'));
+        const open = async () => {
+            if (!isOpen()) trigger.click();
+            await new Promise((r) => setTimeout(r, 60));
+        };
+        const pick = async () => {
+            const row = [...document.querySelectorAll('.folder-picker-popover:not(.hidden) .folder-picker-row')]
+                .find((r) => r.dataset.value && r.dataset.kind !== 'clear');
+            if (row) row.click();
+            await new Promise((r) => setTimeout(r, 60));
+            return !isOpen();
+        };
+        const besideTitle = toggle.closest('.picker-label-row') !== null;
+        await open();
+        const defaultCloses = await pick();
+        picker.close();
+        picker.setValue([]);
+        toggle.checked = true;
+        toggle.dispatchEvent(new Event('change', { bubbles: true }));
+        await open();
+        const enabledCloses = await pick();
+        const tops = [...document.querySelectorAll('.modal-sort-row > *')]
+            .map((el) => Math.round(el.getBoundingClientRect().top));
+        // The button is taller than the labels, so their tops differ a few px;
+        // a wrap would put one ~25px lower.
+        const oneLine = Math.max(...tops) - Math.min(...tops) <= 8;
+        const shortLabel = document.querySelector('#sort-bookmarks-popup-checkbox + span').textContent;
+        document.querySelector('#add-bookmarks-panel-modal .cancel-btn').click();
+        return { besideTitle, defaultCloses, enabledCloses, oneLine, tops, shortLabel };
+    `);
+    check('the close-after-pick toggle sits beside the picker title', pickerFlow.besideTitle === true, pickerFlow);
+    check('by default the picker stays open after picking', pickerFlow.defaultCloses === false, pickerFlow);
+    check('the toggle closes the picker after picking', pickerFlow.enabledCloses === true, pickerFlow);
+    check('the sort button and both checkboxes fit on one line', pickerFlow.oneLine === true, pickerFlow.tops);
+    check('the sort-bookmarks label is shortened',
+        pickerFlow.shortLabel === 'Sort bookmarks too', pickerFlow.shortLabel);
+
+    // --- 3f. Settings panel: compact count selector, cosmetic cards last ---
+    const settingsLayout = await evaluate(send, `
+        document.getElementById('settings-btn').click();
+        await new Promise((r) => setTimeout(r, 260));
+        const panel = document.getElementById('settings-panel');
+        const cards = [...panel.querySelectorAll('.settings-card')]
+            .map((c) => c.querySelector('.settings-card-header')?.textContent.trim() || '');
+        const select = document.getElementById('organizer-count-select');
+        const row = select.closest('.settings-startup-row');
+        const label = row.querySelector('label');
+        const result = {
+            cards,
+            footerLast: panel.querySelector('.settings-scroll').lastElementChild.classList.contains('settings-footer'),
+            countLabel: label ? label.textContent.trim() : null,
+            labelBeforeSelect: Boolean(label && (label.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING)),
+            sameLine: Boolean(label) && Math.abs(label.getBoundingClientRect().top - select.getBoundingClientRect().top) < 20,
+            selectWidth: Math.round(select.getBoundingClientRect().width),
+            rowRight: Math.round(row.getBoundingClientRect().right),
+            selectRight: Math.round(select.getBoundingClientRect().right),
+            hintGone: !row.querySelector('.settings-hint')
+        };
+        document.getElementById('close-settings-btn').click();
+        return result;
+    `);
+    check('the organizer-count explanation is the label left of the dropdown',
+        settingsLayout.countLabel === 'How many organizers to show'
+        && settingsLayout.labelBeforeSelect === true && settingsLayout.sameLine === true, settingsLayout);
+    check('the old right-hand hint is gone', settingsLayout.hintGone === true, settingsLayout);
+    check('the count dropdown stretches to the right margin',
+        settingsLayout.rowRight - settingsLayout.selectRight <= 4
+        && settingsLayout.selectWidth > 100, settingsLayout);
+    check('Display and Colors & Fonts are the last two cards before the footer',
+        settingsLayout.cards.slice(-2).some((c) => c.includes('Display'))
+        && settingsLayout.cards.slice(-2).some((c) => c.includes('Colors & Fonts'))
+        && settingsLayout.footerLast === true, settingsLayout);
+
+    const backupRow = await evaluate(send, `
+        const header = document.querySelector('.settings-backup-header');
+        const icon = header.querySelector('.info-icon');
+        const buttons = [document.getElementById('export-data-btn'), document.getElementById('import-data-btn')];
+        const tops = [header.querySelector('span'), icon, ...buttons]
+            .map((el) => Math.round(el.getBoundingClientRect().top));
+        return {
+            oneLine: Math.max(...tops) - Math.min(...tops) <= 8,
+            iconSize: parseFloat(getComputedStyle(icon).fontSize),
+            actionsRight: Math.round(header.querySelector('.settings-backup-actions').getBoundingClientRect().right),
+            headerRight: Math.round(header.getBoundingClientRect().right),
+            tops
+        };
+    `);
+    check('Backup title, info icon and both buttons fit on one line', backupRow.oneLine === true, backupRow.tops);
+    check('the info icon is smaller than before', backupRow.iconSize <= 13, backupRow.iconSize);
+    check('the backup buttons sit at the right edge of the card',
+        backupRow.headerRight - backupRow.actionsRight <= 4, backupRow);
+
     // --- 4. Settings are live: no save click needed ---
     const live = await evaluate(send, `
         document.getElementById('settings-btn').click();

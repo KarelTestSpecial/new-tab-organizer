@@ -266,10 +266,10 @@ try {
 
     check('the picker opens', tree.expanded === 'true', tree);
     const idx = (title) => order.indexOf(title);
-    check('the three roots are sorted alphabetically',
-        idx('Bookmark bar') < idx('Mobile bookmarks') && idx('Mobile bookmarks') < idx('Other bookmarks'), order);
-    check('folders inside the Bookmark bar are sorted, not in tree order',
-        idx('Persoonlijk') < idx('Werk') && idx('Werk') < idx('Zijbalk'), order);
+    check('the three roots keep Chrome\'s own order',
+        idx('Bookmark bar') < idx('Other bookmarks') && idx('Other bookmarks') < idx('Mobile bookmarks'), order);
+    check('folders inside the Bookmark bar keep Chrome\'s own order',
+        idx('Werk') < idx('Zijbalk') && idx('Zijbalk') < idx('Persoonlijk'), order);
     check('nesting is expressed as indentation, not as flat text',
         tree.rows.find((r) => r.title === 'Werk').depth === 25 &&
         tree.rows.find((r) => r.title === 'Projecten').depth === 40, tree.rows);

@@ -509,6 +509,39 @@ document.addEventListener('DOMContentLoaded', () => {
     let panelFolderPicker = null;
     let usedFolderIdsRef = new Set();
 
+    // Two intents, one modal. Panes are only hidden, never removed, so the
+    // picker keeps its selection and its native value holder on tab switches.
+    const addBookmarkTabs = addBookmarksModal.querySelectorAll('.modal-tab');
+    const addBookmarkViews = addBookmarksModal.querySelectorAll('.modal-tab-view');
+    const addBookmarksSubmit = document.getElementById('add-bookmarks-submit');
+
+    function showAddBookmarksTab(name) {
+        addBookmarkTabs.forEach((tab) => {
+            const active = tab.dataset.tab === name;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        addBookmarkViews.forEach((view) => {
+            view.classList.toggle('hidden', view.dataset.view !== name);
+        });
+        // "Add" only applies to the picker; in the other tab the Create button
+        // finishes the job, so showing Add there would only yield a false error.
+        if (addBookmarksSubmit) addBookmarksSubmit.classList.toggle('hidden', name === 'new');
+        // The popover lives on <body>, so hiding its pane would leave it floating.
+        if (panelFolderPicker && name !== 'existing') panelFolderPicker.close();
+    }
+
+    addBookmarkTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            showAddBookmarksTab(tab.dataset.tab);
+            const target = tab.dataset.tab === 'new'
+                ? document.getElementById('new-bookmark-folder-name')
+                : (panelFolderSelect.parentElement
+                    && panelFolderSelect.parentElement.querySelector('.folder-picker-trigger'));
+            if (target) setTimeout(() => target.focus(), 10);
+        });
+    });
+
     function currentPanelFolderIds() {
         return panelFolderPicker ? panelFolderPicker.getValues() : [];
     }
@@ -538,22 +571,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 chrome.bookmarks.getSubTree(parentId, (results) => {
                     if (chrome.runtime.lastError) return callback && callback([]);
                     const folders = [];
-                    function traverse(node, currentDepth) {
+                    function traverse(node, currentDepth, parentNodeId) {
                         if (!node.url) {
                             if (node.id !== parentId) {
                                 folders.push({
                                     id: node.id,
                                     title: node.title || 'Unnamed',
+                                    // FolderPicker rebuilds the tree from these ids.
+                                    // Without parentId it cannot nest and falls back
+                                    // to one flat alphabetical list (the settings
+                                    // picker already passes parentId via
+                                    // getBookmarkFolders()). Take it from the walk
+                                    // so it works even if the API omits it.
+                                    parentId: parentNodeId,
                                     depth: currentDepth
                                 });
                             }
                             if (node.children) {
-                                node.children.forEach(child => traverse(child, currentDepth + 1));
+                                node.children.forEach(child => traverse(child, currentDepth + 1, node.id));
                             }
                         }
                     }
                     if (results && results[0]) {
-                        traverse(results[0], 0);
+                        traverse(results[0], 0, null);
                     }
                     callback(folders);
                 });
@@ -571,6 +611,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         isUsed: (id) => usedFolderIdsRef.has(id)
                     });
                 }
+                panelFolderPicker.setCloseOnSelect(
+                    document.getElementById('close-after-pick-checkbox').checked);
 
                 // Keep the current selection across refreshes, but drop ids that
                 // no longer exist (deleted folder, different root).
@@ -629,6 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (modalToggle) modalToggle.checked = !!useFolders;
         });
         addBookmarksModal.classList.remove('hidden');
+        showAddBookmarksTab('existing');
         // Reset recursive checkbox
         document.getElementById('import-subfolders-checkbox').checked = false;
         document.getElementById('import-recursive-checkbox').checked = false;
@@ -798,6 +841,10 @@ document.addEventListener('DOMContentLoaded', () => {
             : 'Sort root folder';
     });
 
+    document.getElementById('close-after-pick-checkbox').addEventListener('change', (e) => {
+        if (panelFolderPicker) panelFolderPicker.setCloseOnSelect(e.target.checked);
+    });
+
 
 
     document.getElementById('quick-backup-btn').addEventListener('click', () => {
@@ -819,7 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     document.getElementById('sort-bookmarks-popup-btn').addEventListener('click', () => {
-        const stateKeys = ['settings'].concat(getOrganizerStorageKeys());
+        const stateKeys = ['settings'].concat(window.ORGANIZERS.getOrganizerStorageKeys());
         chrome.storage.local.get(stateKeys, (data) => {
             const settings = data.settings || {};
             const rootId = settings.rootFolderId || '1';
@@ -833,7 +880,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Find all active bookmark panel folder IDs across all views to exclude them from recursive/general sorting
             const activeFolderIds = [];
-            getOrganizerStorageKeys().forEach(key => {
+            window.ORGANIZERS.getOrganizerStorageKeys().forEach(key => {
                 const panels = data[key] || [];
                 panels.forEach(panel => {
                     if (panel.type === 'bookmarks' && panel.folderId) {
@@ -888,6 +935,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     bookmarksForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        // Enter in the create-folder input submits the form. In that tab the
+        // primary action is the Create button, not "Add" from the picker.
+        const newTab = document.getElementById('add-tab-new-btn');
+        if (newTab && newTab.classList.contains('active')) {
+            if (createNewFolderBtn) createNewFolderBtn.click();
+            return;
+        }
         chrome.storage.local.get('settings', (settingsData) => {
             const settings = settingsData.settings || {};
             const sidebarFolderId = settings.sidebarFolderId;
