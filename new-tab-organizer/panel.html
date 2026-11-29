@@ -324,11 +324,15 @@
                     <section id="add-tab-new" class="modal-tab-view hidden" data-view="new"
                              role="tabpanel" aria-labelledby="add-tab-new-btn">
                         <div class="form-group">
-                            <label for="new-bookmark-folder-name">Create a new folder</label>
+                            <label for="new-bookmark-folder-name" id="new-bookmark-folder-label">Create a new folder in Organizer A</label>
                             <div class="modal-inline-row">
                                 <input type="text" id="new-bookmark-folder-name" placeholder="New folder name" autocomplete="off">
                                 <button type="button" id="create-new-bookmark-folder-btn" class="settings-btn-item">Create</button>
                             </div>
+                            <label class="modal-checkbox" id="auto-sort-organizer-label-row">
+                                <input type="checkbox" id="auto-sort-organizer-checkbox">
+                                <span id="auto-sort-organizer-label">Automatically sort Organizer A alphabetically</span>
+                            </label>
                         </div>
                     </section>
 

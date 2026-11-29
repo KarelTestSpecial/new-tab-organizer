@@ -669,6 +669,22 @@ document.addEventListener('DOMContentLoaded', () => {
             const useFolders = data.settings && data.settings.useOrganizerFolders;
             const modalToggle = document.getElementById('modal-use-organizer-folders-toggle');
             if (modalToggle) modalToggle.checked = !!useFolders;
+
+            // The "Create new folder" tab always addresses the organizer this
+            // page represents. Keep its wording (and the sort toggle) in sync
+            // with the current view and its stored ordering policy.
+            const organizerName = window.organizerFolderName
+                ? window.organizerFolderName(CURRENT_VIEW)
+                : ('Organizer ' + CURRENT_VIEW);
+            const folderLabel = document.getElementById('new-bookmark-folder-label');
+            if (folderLabel) folderLabel.textContent = 'Create a new folder in ' + organizerName;
+            const sortLabel = document.getElementById('auto-sort-organizer-label');
+            if (sortLabel) sortLabel.textContent = 'Automatically sort ' + organizerName + ' alphabetically';
+            const autoSortCheckbox = document.getElementById('auto-sort-organizer-checkbox');
+            if (autoSortCheckbox) {
+                autoSortCheckbox.checked = Boolean(window.ORDERING
+                    && window.ORDERING.foldersPolicy(data.settings || {}, CURRENT_VIEW) === window.ORDERING.ALPHABETICAL);
+            }
         });
         addBookmarksModal.classList.remove('hidden');
         showAddBookmarksTab('existing');
@@ -712,6 +728,34 @@ document.addEventListener('DOMContentLoaded', () => {
                                 if (window.populateBookmarkFolderDropdown) window.populateBookmarkFolderDropdown();
                             });
                         }
+                    }
+                });
+            });
+        });
+    }
+
+    // "Automatically sort Organizer X alphabetically" is a shortcut for this
+    // view's folders ordering policy. It is a standing instruction: save it,
+    // apply it now and let the bookmark watcher keep the folder sorted after
+    // later changes, exactly like the same control in Settings.
+    const autoSortOrganizerCheckbox = document.getElementById('auto-sort-organizer-checkbox');
+    if (autoSortOrganizerCheckbox) {
+        autoSortOrganizerCheckbox.addEventListener('change', () => {
+            const alphabetical = autoSortOrganizerCheckbox.checked;
+            chrome.storage.local.get('settings', (data) => {
+                const settings = data.settings || {};
+                if (!settings.ordering || typeof settings.ordering !== 'object') settings.ordering = {};
+                if (!settings.ordering.folders || typeof settings.ordering.folders !== 'object') settings.ordering.folders = {};
+                settings.ordering.folders[CURRENT_VIEW] = alphabetical ? 'alphabetical' : 'manual';
+
+                chrome.storage.local.set({ settings }, () => {
+                    if (typeof applySettings === 'function') applySettings(settings);
+                    if (window.ORDERING) {
+                        window.ORDERING.applyChromeOrder(settings, () => {
+                            if (window.bookmarkRefreshCallbacks) {
+                                window.bookmarkRefreshCallbacks.forEach((cb) => cb());
+                            }
+                        });
                     }
                 });
             });
