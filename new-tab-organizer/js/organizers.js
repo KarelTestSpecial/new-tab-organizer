@@ -290,16 +290,166 @@
 
     window.bindOrganizerViewCheckboxes = bindViewCheckboxes;
 
-    window.renderOrganizerSidebarNav = function (views, currentView) {
+    let startupToggleQueue = Promise.resolve();
+    let startupFeedbackTimer = null;
+
+    function applyNavLinkStartupState(link, view, isStartup) {
+        link.classList.toggle('startup-view-link', isStartup);
+        link.dataset.startup = isStartup ? 'true' : 'false';
+        const stateText = isStartup
+            ? 'Opens on startup (Ctrl+click to toggle)'
+            : 'Not opened on startup (Ctrl+click to toggle)';
+        link.title = 'Organizer ' + view + ' \u2014 ' + stateText;
+        link.setAttribute(
+            'aria-description',
+            (isStartup ? 'Opens on startup.' : 'Does not open on startup.') + ' Control+click to toggle.'
+        );
+    }
+
+    function announceStartupStatus(message) {
+        let live = document.getElementById('sidebar-startup-live');
+        if (!live) {
+            live = document.createElement('span');
+            live.id = 'sidebar-startup-live';
+            live.className = 'visually-hidden';
+            live.setAttribute('aria-live', 'polite');
+            document.body.appendChild(live);
+        }
+        live.textContent = '';
+        requestAnimationFrame(() => {
+            live.textContent = message;
+        });
+    }
+
+    function showStartupFeedbackTip(anchorEl, text) {
+        if (!anchorEl) return;
+        let tip = document.getElementById('sidebar-startup-feedback');
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.id = 'sidebar-startup-feedback';
+            tip.className = 'info-tooltip-fixed startup-feedback-tooltip';
+            document.body.appendChild(tip);
+        }
+        if (startupFeedbackTimer) {
+            clearTimeout(startupFeedbackTimer);
+            startupFeedbackTimer = null;
+        }
+        tip.textContent = text;
+        const rect = anchorEl.getBoundingClientRect();
+        const tipRect = tip.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        if (left < 4) left = 4;
+        if (left + tipRect.width > window.innerWidth - 4) {
+            left = window.innerWidth - tipRect.width - 4;
+        }
+        let top = rect.bottom + 8;
+        if (top + tipRect.height > window.innerHeight - 4) {
+            top = Math.max(4, rect.top - tipRect.height - 8);
+        }
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+        tip.classList.add('visible');
+        startupFeedbackTimer = setTimeout(() => {
+            tip.classList.remove('visible');
+        }, 1800);
+    }
+
+    function pulseStartupLink(link, className) {
+        if (!link) return;
+        link.classList.remove('startup-toggled', 'startup-toggle-blocked');
+        void link.offsetWidth; // restart CSS animation on repeated toggles
+        link.classList.add(className);
+        setTimeout(() => link.classList.remove(className), 400);
+    }
+
+    function toggleOrganizerStartup(view, link) {
+        startupToggleQueue = startupToggleQueue.then(() => new Promise((resolve) => {
+            chrome.storage.local.get('settings', (data) => {
+                const settings = { ...(data.settings || {}) };
+                const views = getOrganizerViews();
+                const idx = views.indexOf(view);
+                if (idx === -1) {
+                    resolve();
+                    return;
+                }
+                const list = views.map((v, i) => startupValue(settings, i));
+                const currentlyEnabled = list[idx];
+                // Keep at least one startup organizer enabled, matching Settings.
+                if (currentlyEnabled && list.filter(Boolean).length <= 1) {
+                    pulseStartupLink(link, 'startup-toggle-blocked');
+                    showStartupFeedbackTip(link, 'At least one organizer must open on startup.');
+                    announceStartupStatus('At least one organizer must open on startup.');
+                    resolve();
+                    return;
+                }
+                list[idx] = !currentlyEnabled;
+                writeViewSetting(settings, 'startup', list);
+                chrome.storage.local.set({ settings }, () => {
+                    window.syncOrganizerStartupUI(settings);
+                    pulseStartupLink(link, 'startup-toggled');
+                    const msg = list[idx]
+                        ? 'Organizer ' + view + ' will open on startup'
+                        : 'Organizer ' + view + ' removed from startup';
+                    showStartupFeedbackTip(link, msg);
+                    announceStartupStatus(msg);
+                    resolve();
+                });
+            });
+        }));
+    }
+
+    window.syncOrganizerStartupUI = function (settings) {
+        if (!settings) return;
+        window.organizerSettingsSnapshot = settings;
+        const views = getOrganizerViews();
+        const nav = document.getElementById('sidebar-view-nav');
+        if (nav) {
+            nav.querySelectorAll('a[data-view]').forEach((link) => {
+                const view = link.dataset.view;
+                const index = views.indexOf(view);
+                if (index !== -1) {
+                    applyNavLinkStartupState(link, view, startupValue(settings, index));
+                }
+            });
+        }
+        const startupContainer = document.getElementById('startup-views-container');
+        if (startupContainer) {
+            startupContainer.querySelectorAll('input[type="checkbox"]').forEach((input, index) => {
+                const view = input.dataset.view || views[index];
+                const viewIndex = views.indexOf(view);
+                if (viewIndex !== -1) {
+                    input.checked = startupValue(settings, viewIndex);
+                }
+            });
+        }
+    };
+
+    window.renderOrganizerSidebarNav = function (views, currentView, settings) {
         const nav = document.getElementById('sidebar-view-nav');
         if (!nav) return;
+        const activeSettings = settings || window.organizerSettingsSnapshot || {};
+        if (!nav.dataset.startupBound) {
+            nav.dataset.startupBound = '1';
+            nav.addEventListener('click', (e) => {
+                if (!(e.ctrlKey || e.metaKey)) return;
+                const link = e.target.closest('a[data-view]');
+                if (!link || !nav.contains(link)) return;
+                e.preventDefault();
+                toggleOrganizerStartup(link.dataset.view, link);
+            });
+        }
         nav.innerHTML = '';
-        views.forEach(view => {
+        views.forEach((view, index) => {
             const link = document.createElement('a');
             link.href = ORGANIZERS.makePanelUrl(view);
             link.id = 'nav-view-' + (letterToIndex(view) + 1);
+            link.dataset.view = view;
             link.textContent = view;
-            if (view === currentView) link.classList.add('active-view-link');
+            if (view === currentView) {
+                link.classList.add('active-view-link');
+                link.setAttribute('aria-current', 'page');
+            }
+            applyNavLinkStartupState(link, view, startupValue(activeSettings, index));
             nav.appendChild(link);
         });
     };

@@ -1,4 +1,4 @@
-# New Tab Organizer (v6.4)
+# New Tab Organizer (v6.5)
 
 A powerful, highly customizable, and aesthetically premium startpage to replace your browser's default new tab page. Organize your digital life with a dynamic system of interactive panels for notes, bookmarks, and more, all within a beautiful glassmorphic multi-view layout.
 
@@ -15,7 +15,7 @@ A powerful, highly customizable, and aesthetically premium startpage to replace 
 - **As Many Organizers As You Need:** Organizers are independent views, configured from 1 to 26. Six is the default; change the number in Settings and the sidebar, startup options and swap lists follow automatically.
 - **Separate Data:** Each organizer keeps its own panels and data, so you can separate projects or contexts. Lowering the number only hides an organizer — its data and Chrome bookmark folder stay intact and return when you raise the number again.
 - **Smart Navigation:** Use the letter links in the sidebar to switch views. The extension focuses the organizer's tab if it is already open, instead of opening a duplicate.
-- **Startup Options:** Pick exactly which organizers open when Chrome starts.
+- **Startup Options:** Pick exactly which organizers open when Chrome starts — from Settings or directly by `Ctrl+Click` (`Cmd+Click` on Mac) on any organizer letter in the sidebar (marked with a colored top border).
 - **Swap & Move:**
     - **Swap Organizers:** Swap the entire contents of two organizers from the Settings menu.
     - **Move Panels:** Move individual panels from one organizer to another.

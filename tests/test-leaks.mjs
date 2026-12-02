@@ -226,6 +226,24 @@ try {
     check('reopening Settings does not stack the organizer-count listener',
         listeners === 1, listeners);
 
+    // --- 7. Partial settings update (e.g. Ctrl+Click startup toggle) keeps clock/date/battery visible ---
+    const headerVisible = await evaluate(send, `
+        await new Promise((res) => chrome.storage.local.set({
+            settings: { sidebarFolderId: '1', rootFolderId: '1', useOrganizerFolders: false, ordering: {} }
+        }, res));
+        const linkB = document.querySelector('#sidebar-view-nav a[data-view="B"]');
+        linkB.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+        await new Promise((r) => setTimeout(r, 250));
+        return {
+            clock: document.getElementById('clock').style.display,
+            date: document.getElementById('date').style.display,
+            battery: document.getElementById('battery').style.display
+        };
+    `);
+    check('Ctrl+Click with partial settings keeps clock visible', headerVisible.clock !== 'none', headerVisible);
+    check('Ctrl+Click with partial settings keeps date visible', headerVisible.date !== 'none', headerVisible);
+    check('Ctrl+Click with partial settings keeps battery visible', headerVisible.battery !== 'none', headerVisible);
+
     ws.close();
 } catch (e) {
     failures++;

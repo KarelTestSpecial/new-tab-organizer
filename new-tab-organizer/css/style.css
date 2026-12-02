@@ -11,7 +11,9 @@
 }
 
 /* Global Box Sizing Reset */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -44,6 +46,7 @@ body {
     min-height: 0;
     scrollbar-width: thin;
 }
+
 #sidebar::-webkit-scrollbar {
     width: 4px;
 }
@@ -73,7 +76,8 @@ body {
     opacity: 0.7;
 }
 
-[data-theme="dark"] #date, [data-theme="dark"] #battery {
+[data-theme="dark"] #date,
+[data-theme="dark"] #battery {
     color: var(--text-color);
 }
 
@@ -252,7 +256,8 @@ body {
 
 .panel.editing {
     position: relative;
-    z-index: 20; /* Raise above hovered cards (z-index 10) in adjacent panels */
+    z-index: 20;
+    /* Raise above hovered cards (z-index 10) in adjacent panels */
 }
 
 .panel-header {
@@ -276,7 +281,8 @@ body {
 .panel-actions {
     display: flex;
     gap: 4px;
-    margin-right: -11px; /* Move buttons closer to the edge */
+    margin-right: -11px;
+    /* Move buttons closer to the edge */
 }
 
 .panel-menu-btn {
@@ -362,7 +368,8 @@ body {
 
 .cards-container.drag-over,
 .bookmark-panel-container.drag-over {
-    background-color: #e7f3ff; /* Highlight drop zone */
+    background-color: #e7f3ff;
+    /* Highlight drop zone */
 }
 
 /* Cards & Bookmarks Shared Styles */
@@ -373,7 +380,8 @@ body {
     background-color: var(--panel-bg);
     border-radius: 2px;
     margin: 0px;
-    min-height: 18px; /* Consistent height */
+    min-height: 18px;
+    /* Consistent height */
     position: relative;
 }
 
@@ -405,7 +413,8 @@ body {
 .card:focus-within {
     z-index: 10;
     outline: 2px solid white;
-    outline-offset: -1px; /* Slight inset to ensure it's within bounds */
+    outline-offset: -1px;
+    /* Slight inset to ensure it's within bounds */
     border-radius: 2px;
 }
 
@@ -413,7 +422,8 @@ body {
 .card.image-card {
     flex-direction: column;
     align-items: stretch;
-    padding-bottom: 4px; /* Add a little bottom spacing */
+    padding-bottom: 4px;
+    /* Add a little bottom spacing */
 }
 
 .card.image-card img {
@@ -423,7 +433,8 @@ body {
 }
 
 .card.image-card p {
-    flex-grow: 0; /* Text doesn't need to grow in column mode */
+    flex-grow: 0;
+    /* Text doesn't need to grow in column mode */
 }
 
 
@@ -977,8 +988,14 @@ body {
     transition: opacity 0.15s, border-color 0.15s;
 }
 
-.modal-tab:hover { opacity: 0.85; }
-.modal-tab.active { opacity: 1; border-bottom-color: var(--primary-color); }
+.modal-tab:hover {
+    opacity: 0.85;
+}
+
+.modal-tab.active {
+    opacity: 1;
+    border-bottom-color: var(--primary-color);
+}
 
 .modal-sort-controls {
     margin-top: 14px;
@@ -986,9 +1003,17 @@ body {
     padding-top: 10px;
 }
 
-.modal-sort-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.modal-sort-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
 .modal-sort-row .modal-checkbox,
-.modal-sort-row button { white-space: nowrap; }
+.modal-sort-row button {
+    white-space: nowrap;
+}
 
 /* "Close after pick" sits on the picker's label line, not below it. */
 .picker-label-row {
@@ -999,7 +1024,9 @@ body {
     margin-bottom: 8px;
 }
 
-.picker-label-row > label { margin-bottom: 0; }
+.picker-label-row>label {
+    margin-bottom: 0;
+}
 
 .picker-close-toggle {
     font-size: 0.75rem !important;
@@ -1257,7 +1284,8 @@ body.panels-alphabetical .drag-handle {
 }
 
 /* Base Modal Styling (Shared with Settings Panel) */
-.modal, #settings-panel {
+.modal,
+#settings-panel {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -1269,7 +1297,7 @@ body.panels-alphabetical .drag-handle {
     border-radius: 12px;
     padding: 24px;
     z-index: 1000;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     backdrop-filter: blur(10px);
     color: var(--text-color);
 }
@@ -1283,7 +1311,8 @@ body.panels-alphabetical .drag-handle {
     box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45), 0 18px 48px rgba(0, 0, 0, 0.35);
 }
 
-.modal h2, #settings-panel h2 {
+.modal h2,
+#settings-panel h2 {
     margin-top: 0;
     margin-bottom: 20px;
     font-size: 1.25rem;
@@ -1302,7 +1331,7 @@ body.panels-alphabetical .drag-handle {
 }
 
 /* Standardized Inputs and Selects */
-.modal input[type="text"], 
+.modal input[type="text"],
 .modal select,
 #settings-panel input[type="text"],
 #settings-panel select {
@@ -1317,7 +1346,7 @@ body.panels-alphabetical .drag-handle {
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.modal input[type="text"]:focus, 
+.modal input[type="text"]:focus,
 .modal select:focus,
 #settings-panel input[type="text"]:focus,
 #settings-panel select:focus {
@@ -1341,7 +1370,8 @@ body.panels-alphabetical .drag-handle {
     right: 15px;
 }
 
-.modal-close-btn, .settings-close-btn {
+.modal-close-btn,
+.settings-close-btn {
     background: transparent;
     border: none;
     font-size: 24px;
@@ -1352,7 +1382,8 @@ body.panels-alphabetical .drag-handle {
     line-height: 1;
 }
 
-.modal-close-btn:hover, .settings-close-btn:hover {
+.modal-close-btn:hover,
+.settings-close-btn:hover {
     opacity: 1;
 }
 
@@ -1379,6 +1410,7 @@ body.panels-alphabetical .drag-handle {
 .bookmark-item {
     justify-content: space-between;
 }
+
 #sidebar-bookmarks .bookmark-item {
     margin-bottom: 2px;
 }
@@ -1410,7 +1442,8 @@ body.panels-alphabetical .drag-handle {
     opacity: 0.5;
 }
 
-.edit-bookmark-btn, .delete-bookmark-btn {
+.edit-bookmark-btn,
+.delete-bookmark-btn {
     background: none;
     border: none;
     cursor: pointer;
@@ -1422,11 +1455,14 @@ body.panels-alphabetical .drag-handle {
     border-radius: 2px;
     opacity: 0.55;
 }
-.edit-bookmark-btn:hover, .delete-bookmark-btn:hover {
+
+.edit-bookmark-btn:hover,
+.delete-bookmark-btn:hover {
     opacity: 1;
 }
 
-.edit-bookmark-btn:hover, .delete-bookmark-btn:hover {
+.edit-bookmark-btn:hover,
+.delete-bookmark-btn:hover {
     color: #1c1e21;
     background-color: #e0e0e0;
 }
@@ -1438,6 +1474,7 @@ body.panels-alphabetical .drag-handle {
     padding: 2px 4px;
     gap: 5px;
 }
+
 .edit-form input {
     flex-grow: 1;
     border: 1px solid #ccd0d5;
@@ -1470,8 +1507,11 @@ body.panels-alphabetical .drag-handle {
 .sidebar-view-nav a {
     color: inherit;
     text-decoration: none;
-    padding: 4px 0; /* Original height */
-    min-width: 20px; /* Narrower width */
+    border-top: 2px solid transparent;
+    padding: 2px 0 4px 0;
+    /* 2px border + 2px padding matches original 4px top spacing */
+    min-width: 20px;
+    /* Narrower width */
     border-radius: 4px;
     text-align: center;
 }
@@ -1480,11 +1520,87 @@ body.panels-alphabetical .drag-handle {
     background-color: var(--accent-color);
 }
 
+.sidebar-view-nav a:focus-visible {
+    outline: 2px solid var(--primary-color, #4a90e2);
+    outline-offset: 1px;
+}
+
 .sidebar-view-nav a.active-view-link {
     font-weight: bold;
     color: var(--text-color);
     text-decoration: none;
     border-bottom: 2px solid var(--text-color);
+}
+
+.sidebar-view-nav a.startup-view-link {
+    border-top-color: var(--primary-color, #4a90e2);
+}
+
+.sidebar-view-nav a.startup-toggled {
+    animation: startup-toggle-pop 0.3s ease;
+}
+
+.sidebar-view-nav a.startup-toggle-blocked {
+    animation: startup-toggle-nudge 0.3s ease;
+}
+
+@keyframes startup-toggle-pop {
+    0% {
+        transform: scale(1);
+    }
+
+    45% {
+        transform: scale(1.18);
+        background-color: var(--accent-color);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes startup-toggle-nudge {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-2px);
+    }
+
+    75% {
+        transform: translateX(2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sidebar-view-nav a.startup-toggled,
+    .sidebar-view-nav a.startup-toggle-blocked {
+        animation: none;
+    }
+}
+
+.startup-feedback-tooltip {
+    width: auto;
+    max-width: min(260px, 90vw);
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
 }
 
 .inline-section {
@@ -1527,7 +1643,7 @@ body.panels-alphabetical .drag-handle {
     background-color: var(--sidebar-bg);
     border: 1px solid var(--border-color);
     border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     z-index: 2000;
     padding: 4px 0;
     min-width: 150px;
@@ -1589,12 +1705,13 @@ button.context-menu-item:focus-visible {
     padding: 12px;
     font-size: 0.8rem;
     line-height: 1.5;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     white-space: normal;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.2s ease;
 }
+
 .info-tooltip-fixed.visible {
     opacity: 1;
 }
@@ -1610,7 +1727,8 @@ button.context-menu-item:focus-visible {
 .theme-btn-special {
     font-weight: bold;
     letter-spacing: 0.5px;
-    border-style: double; /* Subtle but distinct border style */
+    border-style: double;
+    /* Subtle but distinct border style */
     border-width: 3px;
     padding-top: 3px !important;
     padding-bottom: 3px !important;
@@ -1626,7 +1744,9 @@ button.context-menu-item:focus-visible {
     margin-left: -3px;
     margin-right: -3px;
 }
-#sidebar-resizer:hover, #sidebar-resizer.dragging {
+
+#sidebar-resizer:hover,
+#sidebar-resizer.dragging {
     background-color: var(--accent-color, #007bff);
 }
 
@@ -1906,7 +2026,9 @@ button.context-menu-item:focus-visible {
 }
 
 /* --- Modal layout helpers (replaced inline styles) --- */
-.modal-title { margin-bottom: 20px; }
+.modal-title {
+    margin-bottom: 20px;
+}
 
 .modal-footer-row {
     display: flex;
@@ -1916,14 +2038,58 @@ button.context-menu-item:focus-visible {
     padding-top: 15px;
 }
 
-.modal-footer-group { display: flex; align-items: center; gap: 20px; }
-.modal-footer-actions { display: flex; gap: 12px; }
-.modal-position-label { font-weight: bold; font-size: 0.8rem; }
-.modal-radio-row { display: flex; gap: 15px; }
-.modal-radio-label { cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 0.8rem; }
-.modal-btn-primary { min-width: 80px; font-weight: bold; }
-.modal-btn { min-width: 80px; }
-.upgrade-lead { margin-bottom: 15px; }
-.upgrade-form-group { margin-bottom: 20px; }
-.upgrade-select { width: 100%; padding: 8px; }
-.modal-footer-split { display: flex; justify-content: space-between; }
+.modal-footer-group {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.modal-footer-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.modal-position-label {
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+.modal-radio-row {
+    display: flex;
+    gap: 15px;
+}
+
+.modal-radio-label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+}
+
+.modal-btn-primary {
+    min-width: 80px;
+    font-weight: bold;
+}
+
+.modal-btn {
+    min-width: 80px;
+}
+
+.upgrade-lead {
+    margin-bottom: 15px;
+}
+
+.upgrade-form-group {
+    margin-bottom: 20px;
+}
+
+.upgrade-select {
+    width: 100%;
+    padding: 8px;
+}
+
+.modal-footer-split {
+    display: flex;
+    justify-content: space-between;
+}

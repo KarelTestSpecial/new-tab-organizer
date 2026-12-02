@@ -59,7 +59,7 @@ window.currentDateSettings = {
 function renderOrganizerConfiguration(settings) {
     const views = window.getOrganizerViews();
     window.organizerSettingsSnapshot = settings;
-    window.renderOrganizerSidebarNav(views, CURRENT_VIEW);
+    window.renderOrganizerSidebarNav(views, CURRENT_VIEW, settings);
     window.renderOrganizerSettingsControls(views, settings);
 }
 
@@ -1997,6 +1997,9 @@ function applySettings(settings) {
     // Ordering is read by the render paths, so they need the current settings
     // without another storage round-trip.
     window.__orderingSettings = settings;
+    if (typeof window.syncOrganizerStartupUI === 'function') {
+        window.syncOrganizerStartupUI(settings);
+    }
 
     const alphabeticalPanels = Boolean(window.ORDERING
         && window.ORDERING.panelsPolicy(settings, CURRENT_VIEW) === window.ORDERING.ALPHABETICAL);
@@ -2070,10 +2073,10 @@ function applySettings(settings) {
     const clockElement = document.getElementById('clock');
     const dateElement = document.getElementById('date');
     const batteryElement = document.getElementById('battery');
-    if (clockElement) clockElement.style.display = settings.showClock ? 'block' : 'none';
-    if (dateElement) dateElement.style.display = settings.showDate ? 'block' : 'none';
+    if (clockElement) clockElement.style.display = settings.showClock !== false ? 'block' : 'none';
+    if (dateElement) dateElement.style.display = settings.showDate !== false ? 'block' : 'none';
     if (batteryElement) {
-        batteryElement.style.display = settings.showBattery ? 'block' : 'none';
+        batteryElement.style.display = settings.showBattery !== false ? 'block' : 'none';
         batteryElement.style.fontSize = settings.dateFontSize || '11px';
     }
 

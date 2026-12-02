@@ -309,6 +309,67 @@ try {
         redirected.tabs.length === 3 && redirected.tabs.every(u => u.includes('view=') && !u.includes('view=A') && !u.includes('view=B')),
         redirected.tabs);
 
+    // ---------- Sidebar Ctrl+Click startup toggle ----------
+    await setSettings(`{
+        theme: 'light', organizerCount: 5,
+        startupViews: [true, false, false, false, false],
+        startupA: true, startupB: false, startupC: false, startupD: false, startupE: false
+    }`);
+    await loadPage('?view=B');
+
+    const initialNavStartup = await evaluate(send, `
+        return {
+            startupLinks: [...document.querySelectorAll('#sidebar-view-nav a.startup-view-link')].map(a => a.textContent),
+            navTexts: [...document.querySelectorAll('#sidebar-view-nav a')].map(a => a.textContent)
+        };
+    `);
+    check('sidebar nav marks only startup-enabled organizers', initialNavStartup.startupLinks.join('') === 'A', initialNavStartup.startupLinks);
+    check('sidebar nav link text stays pure letters', initialNavStartup.navTexts.join('') === 'ABCDE', initialNavStartup.navTexts);
+
+    const toggledOn = await evaluate(send, `
+        const linkC = document.querySelector('#sidebar-view-nav a[data-view="C"]');
+        linkC.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+        await new Promise(r => setTimeout(r, 250));
+        const saved = await new Promise(r => chrome.storage.local.get('settings', d => r(d.settings)));
+        const boxC = document.querySelector('#startup-views-container input[data-view="C"]');
+        return {
+            href: location.href,
+            startupLinks: [...document.querySelectorAll('#sidebar-view-nav a.startup-view-link')].map(a => a.textContent),
+            cDataset: linkC.dataset.startup,
+            cSaved: Boolean(saved.startupC),
+            cList: Boolean(saved.startupViews && saved.startupViews[2]),
+            boxCChecked: Boolean(boxC && boxC.checked),
+            feedback: (document.getElementById('sidebar-startup-feedback') || {}).textContent || ''
+        };
+    `);
+    check('Ctrl+Click on sidebar letter does not navigate away', toggledOn.href.includes('view=B'), toggledOn.href);
+    check('Ctrl+Click toggles C startup indicator on', toggledOn.startupLinks.join('') === 'AC' && toggledOn.cDataset === 'true', toggledOn);
+    check('Ctrl+Click persists startup state to storage', toggledOn.cSaved === true && toggledOn.cList === true, toggledOn);
+    check('Ctrl+Click syncs settings startup checkbox', toggledOn.boxCChecked === true, toggledOn.boxCChecked);
+    check('Ctrl+Click shows toggle feedback', toggledOn.feedback.includes('Organizer C'), toggledOn.feedback);
+
+    const toggledOffAndGuard = await evaluate(send, `
+        const linkC = document.querySelector('#sidebar-view-nav a[data-view="C"]');
+        const linkA = document.querySelector('#sidebar-view-nav a[data-view="A"]');
+        linkC.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+        await new Promise(r => setTimeout(r, 250));
+        const afterOff = [...document.querySelectorAll('#sidebar-view-nav a.startup-view-link')].map(a => a.textContent);
+
+        // Try disabling the last enabled startup organizer (A) -> must stay enabled.
+        linkA.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+        await new Promise(r => setTimeout(r, 250));
+        const saved = await new Promise(r => chrome.storage.local.get('settings', d => r(d.settings)));
+        return {
+            afterOff,
+            afterGuard: [...document.querySelectorAll('#sidebar-view-nav a.startup-view-link')].map(a => a.textContent),
+            aSaved: Boolean(saved.startupA),
+            feedback: (document.getElementById('sidebar-startup-feedback') || {}).textContent || ''
+        };
+    `);
+    check('Ctrl+Click again toggles C startup indicator off', toggledOffAndGuard.afterOff.join('') === 'A', toggledOffAndGuard.afterOff);
+    check('cannot disable the last remaining startup organizer', toggledOffAndGuard.afterGuard.join('') === 'A' && toggledOffAndGuard.aSaved === true, toggledOffAndGuard);
+    check('guard shows minimum-one feedback message', toggledOffAndGuard.feedback.toLowerCase().includes('at least one'), toggledOffAndGuard.feedback);
+
     ws.close();
 } catch (error) {
     failures++;
