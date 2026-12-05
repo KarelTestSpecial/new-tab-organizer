@@ -5,6 +5,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const saveBtn = document.getElementById('save-settings-btn');
     const closeX = document.getElementById('close-settings-x');
 
+    // --- Settings Tabs ---
+    const settingsTabs = settingsPanel.querySelectorAll('.settings-tab');
+    const settingsTabViews = settingsPanel.querySelectorAll('.settings-tab-view');
+
+    function showSettingsTab(name) {
+        settingsTabs.forEach((tab) => {
+            const active = tab.dataset.tab === name;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        settingsTabViews.forEach((view) => {
+            view.classList.toggle('hidden', view.dataset.view !== name);
+        });
+        // Reset scroll position when switching tabs
+        const scroll = settingsPanel.querySelector('.settings-scroll');
+        if (scroll) scroll.scrollTop = 0;
+    }
+
+    settingsTabs.forEach((tab) => {
+        tab.addEventListener('click', () => showSettingsTab(tab.dataset.tab));
+    });
+
     // --- Element Definitions ---
     const sidebarFolderSelect = document.getElementById('sidebar-folder-select');
     const extensionRootFolderSelect = document.getElementById('extension-root-folder-select');

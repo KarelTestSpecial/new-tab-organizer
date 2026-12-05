@@ -507,6 +507,40 @@ body {
     width: 4px;
 }
 
+.settings-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.settings-tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-color);
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity 0.15s, border-color 0.15s;
+}
+
+.settings-tab:hover {
+    opacity: 0.85;
+}
+
+.settings-tab.active {
+    opacity: 1;
+    border-bottom-color: var(--primary-color);
+}
+
+.settings-tab-view.hidden {
+    display: none;
+}
+
 .settings-card {
     background: var(--input-bg);
     border: 1px solid var(--border-color);

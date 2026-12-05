@@ -52,20 +52,16 @@
         <div id="settings-panel" class="hidden">
             <button id="close-settings-x" class="settings-close-btn">&times;</button>
             <div class="settings-scroll">
-            <!-- Card: Backup (top, most used) -->
-            <div class="settings-card">
-                <div class="settings-card-header settings-backup-header">
-                    <span>💾 Backup & Restore</span>
-                    <span class="info-icon" data-tooltip="Save which panels and bookmark folders are shown in this view, and their exact positions. This is a layout backup, not a backup of the bookmarks themselves.">ⓘ</span>
-                    <span class="settings-backup-actions">
-                        <button type="button" id="export-data-btn" class="settings-btn-item">Export Data</button>
-                        <button type="button" id="import-data-btn" class="settings-btn-item">Import Data</button>
-                    </span>
-                </div>
-                <input type="file" id="import-file-input" class="hidden" accept=".json">
+            <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+                <button type="button" class="settings-tab active" data-tab="general" role="tab" aria-selected="true">General</button>
+                <button type="button" class="settings-tab" data-tab="organizers" role="tab" aria-selected="false">Organizers</button>
+                <button type="button" class="settings-tab" data-tab="appearance" role="tab" aria-selected="false">Appearance</button>
             </div>
 
-            <!-- Section: Layouts & Startup -->
+            <!-- Tab: General -->
+            <section class="settings-tab-view" data-view="general" role="tabpanel">
+
+            <!-- Section: Layout & Startup -->
             <div class="settings-card">
                 <div class="settings-card-header">🧩 Layout & Startup</div>
                 <div class="settings-startup-row">
@@ -81,6 +77,19 @@
                     <span class="settings-label">Row layout:</span>
                     <span id="layout-views-container" class="settings-views-inline"></span>
                 </div>
+            </div>
+
+            <!-- Card: Backup (top, most used) -->
+            <div class="settings-card">
+                <div class="settings-card-header settings-backup-header">
+                    <span>💾 Backup & Restore</span>
+                    <span class="info-icon" data-tooltip="Save which panels and bookmark folders are shown in this view, and their exact positions. This is a layout backup, not a backup of the bookmarks themselves.">ⓘ</span>
+                    <span class="settings-backup-actions">
+                        <button type="button" id="export-data-btn" class="settings-btn-item">Export Data</button>
+                        <button type="button" id="import-data-btn" class="settings-btn-item">Import Data</button>
+                    </span>
+                </div>
+                <input type="file" id="import-file-input" class="hidden" accept=".json">
             </div>
 
             <!-- Section: Bookmarks -->
@@ -100,6 +109,12 @@
                     <span class="info-icon" data-tooltip="Controls automatic placement of the organizer folders and your Sidebar folder in Chrome. Existing folders are preserved when turned off.">ⓘ</span>
                 </label>
             </div>
+
+            <!-- Tab: General end -->
+            </section>
+
+            <!-- Tab: Organizers -->
+            <section class="settings-tab-view hidden" data-view="organizers" role="tabpanel">
 
             <!-- Section: Ordering -->
             <div class="settings-card">
@@ -137,8 +152,12 @@
                 <p class="settings-hint">Move panels with the ⋮ button in the panel header, or by right-clicking it.</p>
             </div>
 
-            <!-- Display and Colors & Fonts are cosmetic: last, just above the
-                 footer, so the functional cards stay at the top. -->
+            <!-- Tab: Organizers end -->
+            </section>
+
+            <!-- Tab: Appearance -->
+            <section class="settings-tab-view hidden" data-view="appearance" role="tabpanel">
+
             <div class="settings-card">
                 <div class="settings-card-header">🖥️ Display</div>
                 <div class="settings-toggles-row">
@@ -200,6 +219,9 @@
                     </label>
                 </div>
             </div>
+
+            <!-- Tab: Appearance end -->
+            </section>
 
             <div class="settings-footer">
                 <button id="save-settings-btn" class="settings-save-btn">Done</button>
