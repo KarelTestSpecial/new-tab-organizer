@@ -27,6 +27,26 @@ document.addEventListener('DOMContentLoaded', () => {
         tab.addEventListener('click', () => showSettingsTab(tab.dataset.tab));
     });
 
+    // Keep every tab as tall as the tallest one (General), so the panel does
+    // not jump in height when switching tabs. Content is measured with all
+    // panes temporarily visible, then the tallest height is applied to all.
+    function equalizeTabHeights() {
+        const wasHidden = [];
+        settingsTabViews.forEach((view) => {
+            wasHidden.push(view.classList.contains('hidden'));
+            view.classList.remove('hidden');
+        });
+        let maxHeight = 0;
+        settingsTabViews.forEach((view) => {
+            view.style.minHeight = '';
+            maxHeight = Math.max(maxHeight, view.offsetHeight);
+        });
+        settingsTabViews.forEach((view, i) => {
+            view.style.minHeight = maxHeight + 'px';
+            if (wasHidden[i]) view.classList.add('hidden');
+        });
+    }
+
     // --- Element Definitions ---
     const sidebarFolderSelect = document.getElementById('sidebar-folder-select');
     const extensionRootFolderSelect = document.getElementById('extension-root-folder-select');
@@ -85,6 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Another tab may have changed settings while this was closed.
             loadSettings();
             settingsPanel.classList.remove('hidden');
+            // The panel is now visible, so the panes can be measured.
+            equalizeTabHeights();
         } else {
             saveSettings(true);
         }
@@ -674,10 +696,22 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isNaN(hfSize)) hfSize = 15;
             if (isNaN(bmSize)) bmSize = 12;
             applySettings({ ...tempSettings, dateFontSize: `${numericSize}px`, headerFontSize: `${hfSize}px`, bookmarkFontSize: `${bmSize}px` });
+
+            // Content is fully rendered now: measure and equalize tab heights.
+            if (!settingsPanel.classList.contains('hidden')) {
+                equalizeTabHeights();
+            }
         });
     }
 
     if (saveBtn) saveBtn.addEventListener('click', () => saveSettings(true));
+
+    // Keep the equal height correct when the window is resized.
+    window.addEventListener('resize', () => {
+        if (!settingsPanel.classList.contains('hidden')) {
+            equalizeTabHeights();
+        }
+    });
 
     // Bound once. This used to live inside loadSettings(), which runs every
     // time the panel opens or closes, so the select collected a new change
