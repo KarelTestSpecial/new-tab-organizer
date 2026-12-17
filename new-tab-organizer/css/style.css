@@ -1807,6 +1807,54 @@ button.context-menu-item:focus-visible {
     width: 560px;
 }
 
+/* Draggable header: lets the user pull the modal aside so panels and cards
+   underneath stay reachable while building a list. */
+.open-links-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 28px 18px 0;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.open-links-header h2 {
+    margin: 0;
+}
+
+.open-links-modal.is-dragging .open-links-header {
+    cursor: grabbing;
+}
+
+.open-links-drag-grip {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    line-height: 1;
+    opacity: 0.45;
+    letter-spacing: -1px;
+}
+
+/* Direct URL entry, alongside dragging bookmark cards into the dropzone. */
+.open-links-url-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.open-links-modal .open-links-url-row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+.open-links-url-row .settings-btn-item {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
 .open-links-tabs {
     display: flex;
     gap: 6px;

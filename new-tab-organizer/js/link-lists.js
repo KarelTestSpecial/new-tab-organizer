@@ -30,6 +30,29 @@
         return /^www\./i.test(trimmed) ? 'https://' + trimmed : trimmed;
     }
 
+    // Direct URL entry is more forgiving than drag data: accept full URLs,
+    // www. hosts and bare domains, and reject what does not parse as a URL.
+    function normalizeDirectUrl(raw) {
+        const value = (raw || '').trim();
+        if (!value || /\s/.test(value)) return '';
+
+        let candidate = value;
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(candidate)) {
+            if (/^www\./i.test(candidate) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#].*)?$/i.test(candidate)) {
+                candidate = 'https://' + candidate;
+            } else {
+                return '';
+            }
+        }
+
+        try {
+            new URL(candidate);
+            return candidate;
+        } catch (e) {
+            return '';
+        }
+    }
+
     function titleFromUrl(url) {
         try {
             return new URL(url).hostname.replace(/^www\./, '');
@@ -170,11 +193,13 @@
 
     function startBuild(list) {
         const nameInput = document.getElementById('open-links-name-input');
+        const urlInput = document.getElementById('open-links-url-input');
         editingListId = list ? list.id : null;
         draft = {
             items: list ? (list.items || []).map((item) => ({ title: item.title, url: item.url })) : []
         };
         if (nameInput) nameInput.value = list ? list.name : '';
+        if (urlInput) urlInput.value = '';
         renderDraft();
         showView('build');
         if (nameInput) {
@@ -253,14 +278,14 @@
         return items.length;
     }
 
-    function addItem(url, title) {
+    function addItem(url, title, options) {
         const normalized = normalizeUrl(url);
-        if (!normalized) return;
+        if (!normalized) return false;
 
         const exists = draft.items.some((item) => item.url === normalized);
         if (exists) {
-            showToast("That link is already in the list.");
-            return;
+            if (!(options && options.quiet)) showToast("That link is already in the list.");
+            return false;
         }
 
         draft.items.push({
@@ -268,6 +293,53 @@
             url: normalized
         });
         renderDraft();
+        return true;
+    }
+
+    // Add one or more pasted/typed URLs (whitespace or newline separated) to
+    // the draft. They need no bookmark card on any organizer: a list item is
+    // self-contained ({ title, url }) and opening the list calls tabs.create.
+    function addDirectUrls(raw) {
+        const input = document.getElementById('open-links-url-input');
+        const parts = String(raw || '').split(/\s+/).map((part) => part.trim()).filter(Boolean);
+        if (!parts.length) return;
+
+        let added = 0;
+        let duplicates = 0;
+        const invalid = [];
+
+        parts.forEach((part) => {
+            const normalized = normalizeDirectUrl(part);
+            if (!normalized) {
+                invalid.push(part);
+                return;
+            }
+            if (draft.items.some((item) => item.url === normalized)) {
+                duplicates++;
+                return;
+            }
+            if (addItem(normalized, '', { quiet: true })) added++;
+        });
+
+        if (added > 0 && input) {
+            input.value = '';
+            input.focus();
+        }
+
+        if (added > 0 && (duplicates || invalid.length)) {
+            const notes = [];
+            if (duplicates) notes.push(duplicates + ' already in the list');
+            if (invalid.length) notes.push(invalid.length + ' not a valid URL');
+            showToast(added + ' added (' + notes.join(', ') + ')');
+        } else if (added === 0 && (duplicates || invalid.length)) {
+            if (duplicates && invalid.length) {
+                showToast(duplicates + ' already in the list; ' + invalid.length + ' not a valid URL');
+            } else if (duplicates) {
+                showToast("That link is already in the list.");
+            } else {
+                showToast("That does not look like a valid URL.");
+            }
+        }
     }
 
     // Dragged bookmarks arrive as a bookmark id (panels/sidebar) or as a URL
@@ -329,6 +401,8 @@
         persistLists(() => {
             editingListId = null;
             draft = { items: [] };
+            const urlInput = document.getElementById('open-links-url-input');
+            if (urlInput) urlInput.value = '';
             renderLists();
             showView('lists');
             showToast("List saved.");
@@ -347,6 +421,8 @@
         const cancelButton = document.getElementById('open-links-cancel-btn');
         const dropzone = document.getElementById('open-links-dropzone');
         const nameInput = document.getElementById('open-links-name-input');
+        const urlInput = document.getElementById('open-links-url-input');
+        const addUrlButton = document.getElementById('open-links-add-url-btn');
 
         function openModal() {
             loadLists(() => {
@@ -354,6 +430,7 @@
                 draft = { items: [] };
                 editingListId = null;
                 if (nameInput) nameInput.value = '';
+                if (urlInput) urlInput.value = '';
                 renderDraft();
                 showView('lists');
                 modal.classList.remove('hidden');
@@ -390,6 +467,22 @@
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     saveDraft();
+                }
+            });
+        }
+
+        if (addUrlButton) {
+            addUrlButton.addEventListener('click', () => {
+                addDirectUrls(urlInput ? urlInput.value : '');
+            });
+        }
+
+        if (urlInput) {
+            urlInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    addDirectUrls(urlInput.value);
                 }
             });
         }

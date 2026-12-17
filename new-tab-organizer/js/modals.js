@@ -51,6 +51,8 @@
                 return;
             }
 
+            clampModalToViewport(modal);
+
             // Wait until the element is visible before focusing it. Prefer a
             // form field over the close button.
             setTimeout(() => {
@@ -92,5 +94,130 @@
             event.preventDefault();
             first.focus();
         }
+    });
+
+    // --- Movable modals ---
+    // A modal with a `.modal-drag-handle` can be pulled aside so the organizer
+    // underneath stays reachable. Once dragged, the position is kept as inline
+    // left/top (clamped to the viewport) for the lifetime of the page.
+    const DRAG_THRESHOLD = 3;
+
+    function clampModalToViewport(modal) {
+        if (!modal.style.left && !modal.style.top) return;
+        const width = modal.offsetWidth;
+        const height = modal.offsetHeight;
+        if (!width || !height) return;
+        const maxLeft = Math.max(0, window.innerWidth - width);
+        const maxTop = Math.max(0, window.innerHeight - height);
+        const left = Math.min(Math.max(0, parseFloat(modal.style.left) || 0), maxLeft);
+        const top = Math.min(Math.max(0, parseFloat(modal.style.top) || 0), maxTop);
+        modal.style.left = left + 'px';
+        modal.style.top = top + 'px';
+    }
+
+    function placeModalAt(modal, left, top) {
+        modal.style.transform = 'none';
+        modal.style.left = left + 'px';
+        modal.style.top = top + 'px';
+        clampModalToViewport(modal);
+    }
+
+    function makeDraggable(modal, handle) {
+        let drag = null;
+
+        function start(event) {
+            if (event.button !== undefined && event.button !== 0) return;
+            if (event.target.closest && event.target.closest('button, input, select, textarea, a')) return;
+            const rect = modal.getBoundingClientRect();
+            drag = {
+                startX: event.clientX,
+                startY: event.clientY,
+                startLeft: rect.left,
+                startTop: rect.top,
+                moved: false
+            };
+            if (event.preventDefault) event.preventDefault();
+        }
+
+        function move(clientX, clientY) {
+            if (!drag) return;
+            const dx = clientX - drag.startX;
+            const dy = clientY - drag.startY;
+            if (!drag.moved) {
+                if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return;
+                drag.moved = true;
+                modal.classList.add('is-dragging');
+            }
+            placeModalAt(modal, drag.startLeft + dx, drag.startTop + dy);
+        }
+
+        function end() {
+            if (!drag) return;
+            const moved = drag.moved;
+            drag = null;
+            modal.classList.remove('is-dragging');
+            if (moved) {
+                // A drag can end over the backdrop; swallow the follow-up click
+                // so it is not mistaken for a backdrop click and closes the modal.
+                const swallow = (event) => {
+                    event.stopPropagation();
+                    event.preventDefault();
+                };
+                document.addEventListener('click', swallow, true);
+                setTimeout(() => document.removeEventListener('click', swallow, true), 0);
+            }
+        }
+
+        // Pointer events for real input, with mouse listeners as a fallback for
+        // synthetic/legacy mousedown sequences.
+        handle.addEventListener('pointerdown', (event) => {
+            if (drag) return;
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            start(event);
+            if (!drag) return;
+            const onMove = (ev) => move(ev.clientX, ev.clientY);
+            const onUp = () => {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+                end();
+            };
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+        });
+
+        handle.addEventListener('mousedown', (event) => {
+            if (drag) return;
+            if (event.button !== 0) return;
+            start(event);
+            if (!drag) return;
+            const onMove = (ev) => move(ev.clientX, ev.clientY);
+            const onUp = () => {
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onUp);
+                end();
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+        });
+
+        handle.addEventListener('dblclick', () => {
+            // Restore the CSS-centred position.
+            modal.style.left = '';
+            modal.style.top = '';
+            modal.style.transform = '';
+        });
+    }
+
+    document.querySelectorAll('.modal-drag-handle').forEach((handle) => {
+        const modal = handle.closest('.modal');
+        if (modal) makeDraggable(modal, handle);
+    });
+
+    window.addEventListener('resize', () => {
+        allModals().forEach((modal) => {
+            if (!modal.classList.contains('hidden')) clampModalToViewport(modal);
+        });
     });
 })();

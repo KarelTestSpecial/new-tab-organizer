@@ -1,29 +1,28 @@
 # Privacy Policy for New Tab Organizer
 
-**Last updated:** 2025-09-17
+**Last updated:** 2026-12-17
 
-This Privacy Policy describes how the "New Tab Organizer" browser extension handles your data.
+This Privacy Policy describes how the "NewTab Startpage Organizer Dashboard" (New Tab Organizer) browser extension handles your data.
 
 ## 1. Data Collection and Usage
 
 This extension is designed with your privacy in mind. We believe that your data should be your own.
 
-**This extension does not collect, store, transmit, or share any of your personal information or browsing activity.**
+**This extension does not collect, transmit, sell, or share any of your personal information or browsing activity.**
 
-All the data you create and use within this extension, including your panel layouts, notes content, and settings, is stored locally on your own computer using your browser's built-in storage mechanisms.
+Everything you create and use within this extension — panel layouts, notes, settings, link lists (including links added directly by URL), and pasted images — is stored locally in your browser profile with `chrome.storage.local`. This data never leaves your device, is not accessible to the developer, and is removed when you uninstall the extension. The extension makes no network requests and includes no analytics or tracking.
 
-## 2. Chrome Sync
+## 2. Browser Sync
 
-The extension uses `chrome.storage.sync` to save your settings and panel data. This service is provided by your browser to sync your extension data across your own devices where you are logged into your Google account. This data is managed by Google according to their privacy policy and is not accessible by the developer of this extension.
+The extension does not use `chrome.storage.sync`, so your setup does not automatically sync between devices. Use **Export** and **Import** in Settings to move a backup as a JSON file that you control.
 
 ## 3. Permissions
 
 This extension requires the following permissions to function:
 
-
--   **`bookmarks`**: To read, display, create, edit, and organize your bookmarks. This permission is essential for the extension's core features, which include: displaying bookmarks in the sidebar, creating dedicated bookmark panels, and allowing you to manage your bookmarks (edit titles/URLs, delete, and move them) directly from the start page. Your bookmark data is not collected or shared.
--   **`storage`**: The extension requires storage permission to save the user's personalized layout and settings. This includes the state of their panels (position, content, titles) and their chosen preferences (like theme). This allows the user's custom startpage to persist between sessions and sync across their devices via their own Google account. No data is collected by or sent to the developer.
--   **`tabs`**: This permission is used to manage tabs for the extension's core navigation features. This includes: 1. Opening your bookmarks in a new tab when you click them. 2. Opening the browser's history page from the sidebar link. 3. Switching between the extension's different views (1, 2, 3) without opening duplicate tabs. This permission is **not** used to read your browsing history or the content of other tabs.
+- **`bookmarks`**: To read, display, create, edit, reorder, move, and delete bookmarks and bookmark folders. This permission is essential for the extension's core features, including sidebar and bookmark-panel display, bookmark management, and creating or sorting Organizer folders. Your bookmark data is not collected or shared.
+- **`storage`**: To save your personalized layout and settings locally with `chrome.storage.local`. This includes panels, notes, settings, link lists, and pasted images, so your startpage persists between sessions. No data is collected by or sent to the developer, and `chrome.storage.sync` is not used.
+- **`tabs`**: To manage tabs for navigation features only. This includes: 1) opening bookmarks, link-list links, and directly entered URLs in new tabs; 2) opening the browser's history and bookmark-manager pages from the sidebar; and 3) finding, focusing, and reloading already-open Organizer tabs (1 to 26 views) to avoid duplicates. For these features, the extension locally reads tab URLs to recognize its own Organizer tabs. It does not inspect page content, is not used to read or collect your browsing history, and sends no tab data anywhere.
 
 ## 4. Changes to This Privacy Policy
 

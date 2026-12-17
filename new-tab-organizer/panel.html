@@ -390,10 +390,13 @@
                 </details>
             </div>
         </div>
-        <div id="open-links-modal" class="modal hidden open-links-modal" role="dialog" aria-modal="true">
+        <div id="open-links-modal" class="modal hidden open-links-modal" role="dialog" aria-modal="true" aria-labelledby="open-links-title">
             <div class="modal-content">
                 <button class="modal-close-btn">&times;</button>
-                <h2>Open multiple links</h2>
+                <div class="open-links-header modal-drag-handle" id="open-links-drag-handle" title="Drag to move. Double-click to center.">
+                    <h2 id="open-links-title">Open multiple links</h2>
+                    <span class="open-links-drag-grip" aria-hidden="true">⠿</span>
+                </div>
 
                 <div class="open-links-tabs" role="tablist">
                     <button type="button" class="open-links-tab active" data-tab="lists" role="tab">Lists</button>
@@ -413,8 +416,12 @@
                         <label for="open-links-name-input">List name</label>
                         <input type="text" id="open-links-name-input" autocomplete="off" placeholder="e.g. Morning routine">
                     </div>
+                    <div class="open-links-url-row">
+                        <input type="text" id="open-links-url-input" autocomplete="off" aria-label="Link URL" placeholder="Paste a URL, e.g. https://example.com (Enter adds it)">
+                        <button type="button" id="open-links-add-url-btn" class="settings-btn-item">Add link</button>
+                    </div>
                     <div id="open-links-dropzone" class="open-links-dropzone">
-                        <p class="open-links-dropzone-hint">Drag links from a panel or the sidebar here</p>
+                        <p class="open-links-dropzone-hint">Drag links from a panel or the sidebar here, or add a URL above</p>
                         <ul id="open-links-items" class="open-links-items"></ul>
                     </div>
                     <div class="open-links-footer">

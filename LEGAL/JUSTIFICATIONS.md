@@ -10,9 +10,9 @@ Deze permissie is essentieel voor de kernfunctionaliteit. De extensie stelt gebr
 ## 2. `storage`
 
 **Justification String:**
-Deze permissie is noodzakelijk om de gepersonaliseerde lay-out, notities en instellingen van de gebruiker op te slaan (zoals thema, paneelposities, etc.). Zonder deze permissie zouden alle aanpassingen van de gebruiker verloren gaan bij het openen van een nieuw tabblad, wat de extensie onbruikbaar zou maken.
+Deze permissie is noodzakelijk om de persoonlijke lay-out, notities, instellingen, linklijsten en geplakte afbeeldingen lokaal op te slaan met chrome.storage.local. Zonder deze permissie zouden aanpassingen verloren gaan bij het openen van een nieuw tabblad. Er wordt geen chrome.storage.sync gebruikt en er worden geen gegevens verzonden.
 
 ## 3. `tabs`
 
 **Justification String:**
-Deze permissie wordt uitsluitend gebruikt voor gebruiksvriendelijke navigatiefuncties: 1) Om bladwijzers en andere links (zoals de browsergeschiedenis) in nieuwe tabbladen te openen. 2) Om de navigatie tussen de meerdere 'Organizer'-weergaven (A, B, C) te beheren door te controleren of een weergave al open is om duplicaten te voorkomen. 3) Om tabbladen automatisch te herladen na acties die de inhoud van een andere weergave wijzigen (bv. het swappen van weergaven). De permissie wordt niet gebruikt om de browsegeschiedenis te lezen.
+Deze permissie wordt uitsluitend gebruikt voor gebruiksvriendelijke navigatiefuncties: 1) Om bladwijzers, linklijsten en rechtstreeks ingevoerde URL's in nieuwe tabbladen te openen, evenals de geschiedenis- en bladwijzerbeheerpagina. 2) Om de Organizer-weergaven (1–26) te beheren door reeds geopende weergaven te vinden, te focussen of te herladen en dubbele tabbladen te voorkomen. De extensie gebruikt hiervoor lokaal de URL's van open tabbladen, maar leest geen pagina-inhoud en gebruikt de permissie niet om de browsegeschiedenis te lezen of te verzamelen.

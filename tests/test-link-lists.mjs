@@ -536,6 +536,165 @@ try {
     `);
     check('drop outside the dropzone is cancelled (no page navigation)', guard.prevented === true, guard);
 
+    // --- Direct URL entry (no bookmark card needed) ---
+    const direct = await evaluate(send, `
+        document.getElementById('open-links-new-btn').click();
+        await new Promise(r => setTimeout(r, 60));
+        const input = document.getElementById('open-links-url-input');
+        const button = document.getElementById('open-links-add-url-btn');
+        const present = Boolean(input && button);
+
+        // Add via the button; a bare www host is normalised.
+        input.value = 'www.direct.example/a';
+        button.click();
+        await new Promise(r => setTimeout(r, 80));
+        const rows1 = [...document.querySelectorAll('#open-links-items .open-links-item')];
+        const first = rows1[0] && {
+            title: rows1[0].querySelector('.open-links-item-title').textContent,
+            url: rows1[0].querySelector('.open-links-item-url').textContent
+        };
+        const clearedAfterAdd = input.value === '';
+
+        // Enter in the URL field adds another link without saving the list.
+        input.value = 'https://not-a-bookmark.example/path';
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        await new Promise(r => setTimeout(r, 80));
+        const rows2 = [...document.querySelectorAll('#open-links-items .open-links-item')];
+        const second = rows2[1] && {
+            title: rows2[1].querySelector('.open-links-item-title').textContent,
+            url: rows2[1].querySelector('.open-links-item-url').textContent
+        };
+        const stillBuilding = !document.getElementById('open-links-modal')
+            .querySelector('[data-view="build"]').classList.contains('hidden');
+
+        // Invalid text is refused and kept in the field for editing.
+        input.value = 'not a url';
+        button.click();
+        await new Promise(r => setTimeout(r, 80));
+        return {
+            present,
+            count1: rows1.length,
+            first,
+            clearedAfterAdd,
+            count2: rows2.length,
+            second,
+            stillBuilding,
+            invalidKept: input.value === 'not a url',
+            countAfterInvalid: document.querySelectorAll('#open-links-items .open-links-item').length
+        };
+    `);
+    check('build view exposes a direct URL field and Add button', direct.present === true, direct);
+    check('Add button appends a directly entered link', direct.count1 === 1, direct);
+    check('bare www URL is normalised to https', direct.first && direct.first.url === 'https://www.direct.example/a', direct.first);
+    check('direct URL gets a hostname fallback title', direct.first && direct.first.title === 'direct.example', direct.first);
+    check('URL field clears after a successful add', direct.clearedAfterAdd === true);
+    check('Enter in the URL field adds a link', direct.count2 === 2 && direct.second && direct.second.url === 'https://not-a-bookmark.example/path', direct);
+    check('Enter in the URL field does not save the list', direct.stillBuilding === true);
+    check('invalid URL is refused and left in the field', direct.invalidKept === true && direct.countAfterInvalid === 2, direct);
+
+    const directSaved = await evaluate(send, `
+        document.getElementById('open-links-name-input').value = 'Direct';
+        document.getElementById('open-links-save-btn').click();
+        await new Promise(r => setTimeout(r, 250));
+        const stored = (await new Promise(r => chrome.storage.local.get('linkLists', d => r(d.linkLists)))) || [];
+        window.__createdTabs = [];
+        const openButton = document.querySelector('.open-links-list-open');
+        if (openButton) openButton.click();
+        await new Promise(r => setTimeout(r, 150));
+        return {
+            lists: stored.length,
+            urls: stored[0] ? stored[0].items.map((item) => item.url) : [],
+            tabs: window.__createdTabs.slice()
+        };
+    `);
+    check('direct-URL list is persisted', directSaved.lists === 1 && directSaved.urls.length === 2, directSaved);
+    check('direct URLs open as tabs without bookmark cards',
+        directSaved.tabs.includes('https://www.direct.example/a')
+        && directSaved.tabs.includes('https://not-a-bookmark.example/path'), directSaved.tabs);
+
+    // --- Modal is draggable by its header ---
+    const dragGeo = await evaluate(send, `
+        document.querySelectorAll('.modal').forEach((m) => {
+            if (m.id !== 'open-links-modal') m.classList.add('hidden');
+        });
+        const modal = document.getElementById('open-links-modal');
+        const handle = modal.querySelector('.modal-drag-handle');
+        const rect = modal.getBoundingClientRect();
+        const box = handle.getBoundingClientRect();
+        const maxDx = Math.max(0, Math.floor(window.innerWidth - rect.right - 5));
+        const minDx = Math.max(0, Math.floor(rect.left - 5));
+        const dx = maxDx >= 50 ? 50 : (minDx >= 50 ? -50 : 0);
+        const maxDy = Math.max(0, Math.floor(window.innerHeight - rect.bottom - 5));
+        const minDy = Math.max(0, Math.floor(rect.top - 5));
+        const dy = maxDy >= 30 ? 30 : (minDy >= 30 ? -30 : 0);
+        return {
+            x: box.left + box.width / 2,
+            y: box.top + box.height / 2,
+            left: rect.left,
+            top: rect.top,
+            dx,
+            dy,
+            hasHandle: Boolean(handle)
+        };
+    `);
+    check('modal exposes a drag handle in its header', dragGeo.hasHandle === true, dragGeo);
+
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dragGeo.x, y: dragGeo.y, button: 'none' });
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dragGeo.x, y: dragGeo.y, button: 'left', buttons: 1, clickCount: 1 });
+    await sleep(40);
+    for (let step = 1; step <= 8; step++) {
+        await send('Input.dispatchMouseEvent', {
+            type: 'mouseMoved',
+            x: dragGeo.x + (dragGeo.dx * step) / 8,
+            y: dragGeo.y + (dragGeo.dy * step) / 8,
+            button: 'left',
+            buttons: 1
+        });
+        await sleep(15);
+    }
+    await send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: dragGeo.x + dragGeo.dx,
+        y: dragGeo.y + dragGeo.dy,
+        button: 'left',
+        buttons: 0,
+        clickCount: 1
+    });
+    await sleep(120);
+
+    const dragged = await evaluate(send, `
+        const modal = document.getElementById('open-links-modal');
+        const rect = modal.getBoundingClientRect();
+        return {
+            left: rect.left,
+            top: rect.top,
+            visible: !modal.classList.contains('hidden'),
+            draggingClass: modal.classList.contains('is-dragging'),
+            inViewport: rect.left >= -1 && rect.top >= -1
+                && rect.right <= window.innerWidth + 1 && rect.bottom <= window.innerHeight + 1
+        };
+    `);
+    const movedX = Math.abs(dragged.left - dragGeo.left);
+    const movedY = Math.abs(dragged.top - dragGeo.top);
+    check('dragging the header moves the modal',
+        movedX >= 20 || movedY >= 20, { before: dragGeo, after: dragged });
+    check('dragging does not close the modal', dragged.visible === true);
+    check('dragging leaves the modal inside the viewport', dragged.inViewport === true, dragged);
+    check('drag class is cleared after release', dragged.draggingClass === false, dragged);
+
+    const recenter = await evaluate(send, `
+        const modal = document.getElementById('open-links-modal');
+        const handle = modal.querySelector('.modal-drag-handle');
+        handle.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+        const rect = modal.getBoundingClientRect();
+        return {
+            inlineLeft: modal.style.left,
+            offset: Math.abs((rect.left + rect.width / 2) - window.innerWidth / 2)
+        };
+    `);
+    check('double-clicking the header recenters the modal',
+        recenter.inlineLeft === '' && recenter.offset < 2, recenter);
+
     ws.close();
 } catch (error) {
     failures++;

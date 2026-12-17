@@ -1,4 +1,4 @@
-# New Tab Organizer (v6.5)
+# New Tab Organizer (v6.8)
 
 A powerful, highly customizable, and aesthetically premium startpage to replace your browser's default new tab page. Organize your digital life with a dynamic system of interactive panels for notes, bookmarks, and more, all within a beautiful glassmorphic multi-view layout.
 
@@ -35,7 +35,8 @@ A powerful, highly customizable, and aesthetically premium startpage to replace 
 
 ### Simultaneous Link Opening
 - **Named Link Lists:** Bundle links into a named list (for example "Morning routine") and open them all at once.
-- **Build by Drag & Drop:** Open the link modal from the sidebar, create a list, and drag links from any bookmark panel or the sidebar into the dropzone. Reorder or remove them before saving.
+- **Build by Drag & Drop or URL:** Open the link modal from the sidebar, create a list, and drag links from any bookmark panel or the sidebar into the dropzone. You can also paste a URL (or several, separated by whitespace) directly into the list — no bookmark card or organizer panel is needed for those links. Reorder or remove items before saving.
+- **Movable Modal:** Drag the modal by its header to pull it aside so panels and cards underneath stay reachable. Double-click the header to recenter it.
 - **One Click, Many Tabs:** Clicking a list name opens every link in background tabs, keeping the organizer in front.
 - **Edit & Delete:** Rename, extend or delete lists at any time. Lists are included in the Export/Import backup.
 
@@ -72,7 +73,7 @@ A powerful, highly customizable, and aesthetically premium startpage to replace 
 2.  Open your Chrome-based browser and navigate to `chrome://extensions`.
 3.  Enable **"Developer mode"** in the top right corner.
 4.  Click **"Load unpacked"**.
-5.  Select the directory where you saved this repository.
+5.  Select the `new-tab-organizer` folder inside the repository (the folder that contains `manifest.json`).
 6.  The extension is now active. Open a new tab to see your custom startpage!
 
 ## Data Storage
