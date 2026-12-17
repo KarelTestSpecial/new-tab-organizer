@@ -1,8 +1,8 @@
 # Chrome Web Store Permission Justifications
 
-Hieronder staan de teksten voor het CWS Developer Dashboard: eerst de single purpose-omschrijving op het tabblad Privacy, daarna de rechtvaardigingen per permissie.
+Below are the texts for the Chrome Web Store Developer Dashboard: first the single purpose description on the Privacy tab, then the justification for each permission.
 
-## Single purpose (tabblad Privacy)
+## Single purpose (Privacy tab)
 
 **Single purpose description:**
 New Tab Organizer replaces the browser's default new tab page with a customizable startpage for organizing bookmarks, notes, and link lists. Users arrange bookmarks and notes in panels across multiple independent Organizer views, and can save named lists of links to open together. All data is stored locally in the browser.
@@ -10,14 +10,14 @@ New Tab Organizer replaces the browser's default new tab page with a customizabl
 ## 1. `bookmarks`
 
 **Justification String:**
-Deze permissie is essentieel voor de kernfunctionaliteit. De extensie stelt gebruikers in staat om hun bladwijzers direct vanaf de startpagina te bekijken, te organiseren, te bewerken en te verwijderen via speciale 'bookmark panels' en een configureerbare zijbalk.
+This permission is essential to the extension's core functionality. It lets users view, create, organize, edit, reorder, move, and delete bookmarks and bookmark folders directly from the start page through bookmark panels, a configurable sidebar, and Organizer folders. Bookmark data is not collected or shared.
 
 ## 2. `storage`
 
 **Justification String:**
-Deze permissie is noodzakelijk om de persoonlijke lay-out, notities, instellingen, linklijsten en geplakte afbeeldingen lokaal op te slaan met chrome.storage.local. Zonder deze permissie zouden aanpassingen verloren gaan bij het openen van een nieuw tabblad. Er wordt geen chrome.storage.sync gebruikt en er worden geen gegevens verzonden.
+This permission is required to save the user's personalized layout, notes, settings, link lists, and pasted images locally using chrome.storage.local. Without it, changes would be lost when opening a new tab. The extension does not use chrome.storage.sync and does not transmit any data.
 
 ## 3. `tabs`
 
 **Justification String:**
-Deze permissie wordt uitsluitend gebruikt voor gebruiksvriendelijke navigatiefuncties: 1) Om bladwijzers, linklijsten en rechtstreeks ingevoerde URL's in nieuwe tabbladen te openen, evenals de geschiedenis- en bladwijzerbeheerpagina. 2) Om de Organizer-weergaven (1–26) te beheren door reeds geopende weergaven te vinden, te focussen of te herladen en dubbele tabbladen te voorkomen. De extensie gebruikt hiervoor lokaal de URL's van open tabbladen, maar leest geen pagina-inhoud en gebruikt de permissie niet om de browsegeschiedenis te lezen of te verzamelen.
+This permission is used solely for user-facing navigation features: 1) opening bookmarks, link-list links, directly entered URLs, and the browser's history and bookmark-manager pages in new tabs; 2) managing Organizer views (1–26) by locating, focusing, or reloading already-open views to avoid duplicate tabs. For these features, the extension locally reads tab URLs to recognize its own Organizer tabs. It does not inspect page content and is not used to read or collect browsing history.
