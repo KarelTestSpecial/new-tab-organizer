@@ -1,6 +1,11 @@
 # Chrome Web Store Permission Justifications
 
-Hieronder staan de rechtvaardigingen voor de permissies die deze extensie aanvraagt, bedoeld voor het CWS Developer Dashboard.
+Hieronder staan de teksten voor het CWS Developer Dashboard: eerst de single purpose-omschrijving op het tabblad Privacy, daarna de rechtvaardigingen per permissie.
+
+## Single purpose (tabblad Privacy)
+
+**Single purpose description:**
+New Tab Organizer replaces the browser's default new tab page with a customizable startpage for organizing bookmarks, notes, and link lists. Users arrange bookmarks and notes in panels across multiple independent Organizer views, and can save named lists of links to open together. All data is stored locally in the browser.
 
 ## 1. `bookmarks`
 
